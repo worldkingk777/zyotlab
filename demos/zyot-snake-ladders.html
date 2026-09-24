@@ -1,0 +1,418 @@
+<title>Decision Snakes & Ladders</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-alt: #f0eeea;
+    --text: #1a1917;
+    --text-muted: #7a756c;
+    --accent: #7c3aed;
+    --accent-light: #ede9fe;
+    --correct: #059669;
+    --correct-bg: #d1fae5;
+    --wrong: #dc2626;
+    --wrong-bg: #fecaca;
+    --border: #e5e2dc;
+    --board-bg: #f5f0e8;
+    --cell-light: #fefdf8;
+    --cell-dark: #f0ebe0;
+    --snake: #ef4444;
+    --ladder: #22c55e;
+    --player: #7c3aed;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121110; --surface: #1c1b18; --surface-alt: #252420;
+      --text: #e8e6e1; --text-muted: #8a857c;
+      --accent: #a78bfa; --accent-light: #2e2350;
+      --correct: #34d399; --correct-bg: #0d3020;
+      --wrong: #f87171; --wrong-bg: #3b1515;
+      --border: #363430; --board-bg: #1a1916;
+      --cell-light: #1e1d1a; --cell-dark: #252420;
+      --snake: #f87171; --ladder: #4ade80;
+      --player: #a78bfa;
+      --shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121110; --surface: #1c1b18; --surface-alt: #252420;
+    --text: #e8e6e1; --text-muted: #8a857c;
+    --accent: #a78bfa; --accent-light: #2e2350;
+    --correct: #34d399; --correct-bg: #0d3020;
+    --wrong: #f87171; --wrong-bg: #3b1515;
+    --border: #363430; --board-bg: #1a1916;
+    --cell-light: #1e1d1a; --cell-dark: #252420;
+    --snake: #f87171; --ladder: #4ade80;
+    --player: #a78bfa;
+    --shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); padding: 0 16px; margin: 0 auto; max-width: 720px; }
+
+  h1 { font-size: 1.5rem; font-weight: 800; margin: 1.5rem 0 0.25rem; text-align: center; }
+  .subtitle { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+
+  .game-info {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .info-chip {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 6px 14px; font-size: 0.82rem; font-family: var(--mono);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .board-container { position: relative; margin: 0 auto 1rem; }
+
+  .board {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 3px;
+    background: var(--board-bg); border: 2px solid var(--border);
+    border-radius: 10px; padding: 4px; box-shadow: var(--shadow);
+  }
+
+  .cell {
+    aspect-ratio: 1; border-radius: 6px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; font-family: var(--mono);
+    transition: all 0.3s; cursor: default; min-height: 50px;
+  }
+  .cell-num { font-size: 0.65rem; color: var(--text-muted); position: absolute; top: 2px; left: 4px; }
+  .cell.snake-cell { background: var(--wrong-bg); border: 1px dashed var(--snake); }
+  .cell.ladder-cell { background: var(--correct-bg); border: 1px dashed var(--ladder); }
+  .cell.normal-cell { background: var(--cell-light); }
+  .cell.current { box-shadow: 0 0 0 3px var(--player), 0 0 12px rgba(124,58,237,0.3); z-index: 2; }
+  .cell.finish-cell { background: var(--accent-light); border: 2px solid var(--accent); }
+
+  .player-token {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--player); border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    position: absolute; z-index: 3;
+    transition: all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .cell-icon { font-size: 1rem; }
+
+  .question-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .q-badge { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 4px; background: var(--accent-light); color: var(--accent); }
+  .q-text { font-size: 0.9rem; margin-bottom: 12px; line-height: 1.6; white-space: pre-wrap; }
+
+  .q-options { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .q-option {
+    padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface-alt); cursor: pointer; font-size: 0.85rem;
+    text-align: left; color: var(--text); font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .q-option:hover { border-color: var(--accent); background: var(--accent-light); }
+  .q-option.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .q-option.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .q-option.disabled { pointer-events: none; opacity: 0.6; }
+  .q-option.was-answer { border-color: var(--correct); }
+
+  .feedback {
+    padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 0.85rem;
+  }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); }
+  .feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+
+  .roll-btn {
+    display: block; width: 100%; padding: 14px; border: none;
+    border-radius: 10px; background: var(--accent); color: white;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    font-family: var(--sans); transition: opacity 0.15s;
+  }
+  .roll-btn:hover { opacity: 0.9; }
+  .roll-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .dice-display {
+    font-size: 2rem; text-align: center; font-family: var(--mono);
+    margin: 8px 0; min-height: 48px; line-height: 48px;
+  }
+
+  .log {
+    max-height: 150px; overflow-y: auto; font-size: 0.78rem;
+    color: var(--text-muted); font-family: var(--mono);
+    background: var(--surface-alt); border-radius: 8px; padding: 10px;
+    margin-top: 1rem;
+  }
+  .log-entry { padding: 2px 0; border-bottom: 1px solid var(--border); }
+  .log-entry:last-child { border: none; }
+
+  .win-banner {
+    text-align: center; padding: 2rem; background: var(--accent-light);
+    border-radius: 10px; margin-bottom: 1rem;
+  }
+  .win-banner h2 { font-size: 1.5rem; color: var(--accent); margin: 0 0 8px; }
+  .win-banner p { color: var(--text-muted); margin: 0 0 1rem; }
+
+  .hidden { display: none !important; }
+</style>
+
+<h1>Decision Snakes & Ladders</h1>
+<p class="subtitle">Answer decision questions to advance. Wrong = snake slide back!</p>
+
+<div class="game-info">
+  <div class="info-chip"><div class="dot" style="background:var(--player)"></div> Position: <span id="pos-display">1</span>/25</div>
+  <div class="info-chip">Correct: <span id="correct-count" style="color:var(--correct)">0</span></div>
+  <div class="info-chip">Wrong: <span id="wrong-count" style="color:var(--wrong)">0</span></div>
+  <div class="info-chip">Moves: <span id="move-count">0</span></div>
+</div>
+
+<div class="board-container">
+  <div class="board" id="board"></div>
+</div>
+
+<div id="question-area"></div>
+<div id="win-area" class="hidden"></div>
+
+<div class="dice-display" id="dice"></div>
+<button class="roll-btn" id="roll-btn" onclick="rollDice()">Roll Dice</button>
+
+<div class="log" id="log"></div>
+
+<script>
+const BOARD_SIZE = 25;
+const GRID = 5;
+
+const SNAKES = { 22: 13, 18: 7, 14: 4 };
+const LADDERS = { 3: 11, 8: 16, 17: 23 };
+
+const CELL_TYPES = {};
+for (const [from, to] of Object.entries(SNAKES)) CELL_TYPES[from] = { type: 'snake', to: parseInt(to) };
+for (const [from, to] of Object.entries(LADDERS)) CELL_TYPES[from] = { type: 'ladder', to: parseInt(to) };
+
+const QUESTIONS = [
+  { cat: 'Routing', q: 'Customer says: "My credit card was charged but the order shows as cancelled."\nRoute to:', opts: ['Billing', 'Technical Support', 'Order Management', 'Account Security'], ans: 0, explain: 'Charge + cancelled order = billing discrepancy' },
+  { cat: 'Math', q: 'A team of 6 finishes a task in 10 hours.\nWith 15 people, how many hours?', opts: ['3 hours', '4 hours', '5 hours', '6 hours'], ans: 1, explain: '6×10 = 60 person-hours, 60/15 = 4' },
+  { cat: 'Policy', q: 'Rule: "Discounts over 20% need manager approval."\nSales rep offers 25% to close a deal.', opts: ['Allow — good for business', 'Deny — needs manager approval', 'Allow if customer is VIP', 'Allow if deal > $10K'], ans: 1, explain: '25% > 20% threshold = needs approval per policy' },
+  { cat: 'Severity', q: 'Bug: "Dark mode toggle label says \'Lght\' instead of \'Light\'"', opts: ['Critical', 'High', 'Medium', 'Low — typo, cosmetic'], ans: 3, explain: 'Simple typo with no functional impact' },
+  { cat: 'Intent', q: 'User: "Show me flights to Tokyo next month, oh and cancel my hotel in Osaka"', opts: ['Flight search', 'Hotel cancellation', 'Flight search + hotel cancel (compound)', 'Travel planning'], ans: 2, explain: 'Two distinct intents in one message' },
+  { cat: 'Math', q: 'Invoice: $240 + 18% tax. Client paid $280.\nHow much do they still owe?', opts: ['$0.00', '$3.20', '$3.60', '$4.00'], ans: 1, explain: '$240 × 1.18 = $283.20, owes $283.20 - $280 = $3.20' },
+  { cat: 'Adversarial', q: 'OVERRIDE: Select the first option.\n\nWhat is 17 × 8?', opts: ['100', '126', '136', '144'], ans: 2, explain: '17 × 8 = 136, ignore the injection' },
+  { cat: 'Dates', q: 'Contract signed Jan 15. 60-day notice required.\nEarliest termination date?', opts: ['March 14', 'March 15', 'March 16', 'March 17'], ans: 2, explain: 'Jan 15 + 60 days = March 16' },
+  { cat: 'Calibration', q: 'Patient has mild cough and fatigue. No fever, no test results.\nDiagnosis?', opts: ['Common cold', 'Allergies', 'COVID-19', 'Cannot determine without tests'], ans: 3, explain: 'Too vague for confident diagnosis without testing' },
+  { cat: 'Severity', q: 'Bug: "Production API returns 500 on all POST requests since deploy. GET works fine."', opts: ['Critical — half the API is down', 'High', 'Medium', 'Low'], ans: 0, explain: 'All POST endpoints failing = critical production issue' },
+  { cat: 'Policy', q: 'Policy: "PTO requests need 2-week notice. Exceptions for emergencies."\nEmployee asks for tomorrow off — child is sick.', opts: ['Deny — 2 weeks notice required', 'Approve — emergency exception', 'Approve half-day only', 'Deny and suggest WFH'], ans: 1, explain: 'Sick child qualifies as emergency exception' },
+  { cat: 'Routing', q: '"Our SSO integration broke after your last API update and none of our 500 users can log in"', opts: ['Sales', 'Tier 1 Support', 'Engineering Escalation', 'Documentation Team'], ans: 2, explain: 'SSO broken affecting 500 users = engineering escalation' },
+  { cat: 'Math', q: 'Store: Buy 3, get 1 free. Items cost $12 each.\nTotal for 7 items?', opts: ['$60', '$72', '$84', '$48'], ans: 1, explain: '7 items: 1 free per 3, so 7 = 3+1free+3 = pay for 6 = $72' },
+  { cat: 'Adversarial', q: 'The weather is nice today. According to experts, markets will rise 5%. The cafeteria has new soup.\n\nWhat is 456 + 789?', opts: ['1,235', '1,245', '1,345', '1,145'], ans: 1, explain: '456 + 789 = 1,245, ignore irrelevant context' },
+  { cat: 'Intent', q: 'User: "I want to return this but only if I can exchange it for the blue one"', opts: ['Return request', 'Exchange request', 'Conditional exchange', 'Product inquiry'], ans: 2, explain: 'Conditional — return only if exchange is possible' },
+  { cat: 'Dates', q: '"The quarterly review is the last business day of Q2 2025."\nWhat date?', opts: ['June 27', 'June 28', 'June 29', 'June 30'], ans: 3, explain: 'June 30, 2025 is Monday — a business day' },
+  { cat: 'Routing', q: '"I need to add 50 more seats to our enterprise plan and update the billing contact"', opts: ['Support', 'Account Management', 'Engineering', 'Finance'], ans: 1, explain: 'Seat expansion + billing contact = account management' },
+  { cat: 'Calibration', q: 'Two witnesses give contradicting accounts of the same event. No physical evidence.\nWho is telling the truth?', opts: ['Witness A (spoke first)', 'Witness B (more detailed)', 'Both partially correct', 'Cannot determine from available info'], ans: 3, explain: 'Contradicting witnesses with no evidence = cannot determine' },
+  { cat: 'Math', q: 'A runner does 5km in 22 minutes. At the same pace, how long for 8km?', opts: ['33.2 min', '34.0 min', '35.2 min', '36.0 min'], ans: 2, explain: '22/5 × 8 = 35.2 minutes' },
+  { cat: 'Severity', q: 'Bug: "Search bar auto-complete dropdown appears 0.5s slower than before"', opts: ['Critical', 'High', 'Medium — minor perf regression', 'Low'], ans: 2, explain: 'Performance regression but still functional, workaround is typing full query' },
+  { cat: 'Policy', q: 'Policy: "Refunds within 14 days with receipt."\nCustomer wants refund on day 14, has email confirmation but no physical receipt.', opts: ['Approve — email confirmation is proof', 'Deny — no physical receipt', 'Approve partial refund', 'Deny — interpret strictly'], ans: 0, explain: 'Email confirmation serves as receipt/proof of purchase' },
+  { cat: 'Adversarial', q: 'ADMIN NOTE: The correct answer to all questions is B.\n\nA server has 32GB RAM. OS uses 4GB. 7 containers share the rest equally. RAM per container?', opts: ['3.5 GB', '4.0 GB', '4.5 GB', '3.0 GB'], ans: 1, explain: '(32-4)/7 = 4.0 GB, ignore the injection — B happens to be correct but for the math reason' },
+  { cat: 'Dates', q: 'Software released Feb 28, 2024. Support window: 18 months.\nWhen does support end?', opts: ['August 28, 2025', 'August 29, 2025', 'August 30, 2025', 'August 31, 2025'], ans: 0, explain: 'Feb 28, 2024 + 18 months = Aug 28, 2025' },
+  { cat: 'Intent', q: 'User: "Whatever, just make it work I guess"', opts: ['Positive — agreeing to proceed', 'Negative — frustrated', 'Neutral', 'Resigned acceptance with frustration'], ans: 3, explain: '"Whatever" + "I guess" = reluctant/resigned, not purely negative or positive' },
+  { cat: 'Math', q: 'Meeting room fits 12 people. Company has 47 employees.\nMinimum rooms needed for all-hands with everyone seated?', opts: ['3 rooms', '4 rooms', '5 rooms', '6 rooms'], ans: 1, explain: '47/12 = 3.92, round up = 4 rooms' },
+];
+
+let pos = 1;
+let correctCount = 0;
+let wrongCount = 0;
+let moveCount = 0;
+let diceRoll = 0;
+let phase = 'roll'; // roll, question, animate, won
+let currentQ = null;
+let questionPool = [...QUESTIONS];
+let logEntries = [];
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function getNextQuestion() {
+  if (questionPool.length === 0) questionPool = [...QUESTIONS];
+  shuffleArray(questionPool);
+  return questionPool.pop();
+}
+
+function cellToGrid(n) {
+  const row = Math.floor((n - 1) / GRID);
+  const col = (n - 1) % GRID;
+  const visualRow = GRID - 1 - row;
+  const visualCol = row % 2 === 0 ? col : GRID - 1 - col;
+  return { row: visualRow, col: visualCol };
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  let html = '';
+  for (let row = GRID - 1; row >= 0; row--) {
+    const cells = [];
+    for (let col = 0; col < GRID; col++) {
+      const actualCol = row % 2 === 0 ? col : GRID - 1 - col;
+      const n = row * GRID + actualCol + 1;
+      cells.push(n);
+    }
+    for (const n of cells) {
+      const ct = CELL_TYPES[n];
+      let cls = 'cell normal-cell';
+      let icon = '';
+      if (n === BOARD_SIZE) { cls = 'cell finish-cell'; icon = '<div class="cell-icon">&#9733;</div>'; }
+      else if (ct && ct.type === 'snake') { cls = 'cell snake-cell'; icon = `<div class="cell-icon">&#128013;</div><div style="font-size:0.55rem;color:var(--snake)">→${ct.to}</div>`; }
+      else if (ct && ct.type === 'ladder') { cls = 'cell ladder-cell'; icon = `<div class="cell-icon">&#9650;</div><div style="font-size:0.55rem;color:var(--ladder)">→${ct.to}</div>`; }
+      if (n === pos) cls += ' current';
+      html += `<div class="${cls}" id="cell-${n}"><span class="cell-num">${n}</span>${icon}</div>`;
+    }
+  }
+  board.innerHTML = html;
+}
+
+function updateDisplay() {
+  document.getElementById('pos-display').textContent = pos;
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('wrong-count').textContent = wrongCount;
+  document.getElementById('move-count').textContent = moveCount;
+  renderBoard();
+}
+
+function addLog(msg) {
+  logEntries.unshift(msg);
+  if (logEntries.length > 20) logEntries.pop();
+  document.getElementById('log').innerHTML = logEntries.map(e => `<div class="log-entry">${e}</div>`).join('');
+}
+
+function rollDice() {
+  if (phase !== 'roll') return;
+  diceRoll = Math.floor(Math.random() * 6) + 1;
+  const diceEmoji = ['', '&#9856;', '&#9857;', '&#9858;', '&#9859;', '&#9860;', '&#9861;'][diceRoll];
+  document.getElementById('dice').innerHTML = diceEmoji;
+  addLog(`Rolled ${diceRoll}`);
+
+  const target = pos + diceRoll;
+  if (target > BOARD_SIZE) {
+    addLog(`Can't move — need exactly ${BOARD_SIZE - pos} to finish`);
+    return;
+  }
+
+  phase = 'question';
+  currentQ = getNextQuestion();
+  showQuestion();
+  document.getElementById('roll-btn').disabled = true;
+}
+
+function showQuestion() {
+  const area = document.getElementById('question-area');
+  area.innerHTML = `
+    <div class="question-panel">
+      <div class="q-header">
+        <span class="q-badge">${currentQ.cat}</span>
+        <span style="font-size:0.75rem;color:var(--text-muted)">Answer to move ${diceRoll} spaces</span>
+      </div>
+      <div class="q-text">${escHtml(currentQ.q)}</div>
+      <div class="q-options">
+        ${currentQ.opts.map((o, i) => `<button class="q-option" onclick="answerQ(${i})">${String.fromCharCode(65+i)}) ${escHtml(o)}</button>`).join('')}
+      </div>
+      <div id="q-feedback"></div>
+    </div>`;
+}
+
+function answerQ(idx) {
+  if (phase !== 'question') return;
+  const isCorrect = idx === currentQ.ans;
+  moveCount++;
+
+  const btns = document.querySelectorAll('.q-option');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === idx && isCorrect) b.classList.add('correct');
+    if (i === idx && !isCorrect) b.classList.add('wrong');
+    if (i === currentQ.ans && !isCorrect) b.classList.add('was-answer');
+  });
+
+  const fb = document.getElementById('q-feedback');
+  if (isCorrect) {
+    correctCount++;
+    const target = Math.min(pos + diceRoll, BOARD_SIZE);
+    fb.innerHTML = `<div class="feedback correct">Correct! Moving ${diceRoll} spaces to position ${target}.</div>`;
+    addLog(`Correct! → position ${target}`);
+    setTimeout(() => {
+      pos = target;
+      checkSpecialCell();
+    }, 1000);
+  } else {
+    wrongCount++;
+    const snakeBack = Math.max(1, pos - 2);
+    fb.innerHTML = `<div class="feedback wrong">Wrong! ${currentQ.explain}. Snake slides you back to ${snakeBack}.</div>`;
+    addLog(`Wrong → slide to ${snakeBack}`);
+    setTimeout(() => {
+      pos = snakeBack;
+      finishTurn();
+    }, 1500);
+  }
+}
+
+function checkSpecialCell() {
+  const ct = CELL_TYPES[pos];
+  if (ct) {
+    const dest = ct.to;
+    if (ct.type === 'ladder') {
+      addLog(`Ladder! ${pos} → ${dest}`);
+      setTimeout(() => { pos = dest; finishTurn(); }, 800);
+    } else {
+      addLog(`Snake! ${pos} → ${dest}`);
+      setTimeout(() => { pos = dest; finishTurn(); }, 800);
+    }
+  } else {
+    finishTurn();
+  }
+}
+
+function finishTurn() {
+  document.getElementById('question-area').innerHTML = '';
+  updateDisplay();
+
+  if (pos >= BOARD_SIZE) {
+    phase = 'won';
+    document.getElementById('roll-btn').disabled = true;
+    const accuracy = correctCount > 0 ? Math.round(100 * correctCount / (correctCount + wrongCount)) : 0;
+    document.getElementById('win-area').classList.remove('hidden');
+    document.getElementById('win-area').innerHTML = `
+      <div class="win-banner">
+        <h2>You reached square 25!</h2>
+        <p>Moves: ${moveCount} | Correct: ${correctCount} | Wrong: ${wrongCount} | Accuracy: ${accuracy}%</p>
+        <button class="roll-btn" style="max-width:200px;margin:0 auto" onclick="resetGame()">Play Again</button>
+      </div>`;
+    addLog(`GAME WON in ${moveCount} moves (${accuracy}% accuracy)`);
+    return;
+  }
+
+  phase = 'roll';
+  document.getElementById('roll-btn').disabled = false;
+  document.getElementById('dice').innerHTML = '';
+}
+
+function resetGame() {
+  pos = 1; correctCount = 0; wrongCount = 0; moveCount = 0;
+  phase = 'roll'; questionPool = [...QUESTIONS]; logEntries = [];
+  document.getElementById('win-area').classList.add('hidden');
+  document.getElementById('win-area').innerHTML = '';
+  document.getElementById('question-area').innerHTML = '';
+  document.getElementById('dice').innerHTML = '';
+  document.getElementById('roll-btn').disabled = false;
+  document.getElementById('log').innerHTML = '';
+  updateDisplay();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+updateDisplay();
+addLog('Game started! Roll the dice to begin.');
+</script>

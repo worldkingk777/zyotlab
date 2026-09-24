@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyot Decision Tree Challenge</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #141926;
+    --card: #1c2333;
+    --border: #2a3348;
+    --text: #e2e8f0;
+    --muted: #8b95a8;
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --cyan: #06b6d4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    padding: 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+  .stats-bar {
+    display: flex; gap: 12px; justify-content: center;
+    padding: 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center; padding: 8px 16px;
+    background: var(--card); border-radius: 8px; min-width: 80px;
+  }
+  .stat-val { font-size: 1.3rem; font-weight: 700; }
+  .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .tree-container {
+    max-width: 700px; margin: 24px auto; padding: 0 16px;
+  }
+  .scenario-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 16px;
+  }
+  .scenario-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 12px;
+  }
+  .tag-routing { background: rgba(99,102,241,0.2); color: var(--accent); }
+  .tag-math { background: rgba(6,182,212,0.2); color: var(--cyan); }
+  .tag-policy { background: rgba(245,158,11,0.2); color: var(--amber); }
+  .tag-severity { background: rgba(239,68,68,0.2); color: var(--red); }
+  .tag-adversarial { background: rgba(139,92,246,0.2); color: var(--accent2); }
+  .scenario-text { font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px; }
+  .scenario-q { font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choice-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; color: var(--text);
+    font-size: 0.9rem; cursor: pointer; text-align: left;
+    transition: all 0.2s; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .choice-btn:hover:not(.locked) {
+    border-color: var(--accent); background: rgba(99,102,241,0.1);
+  }
+  .choice-btn.correct { border-color: var(--green); background: rgba(16,185,129,0.15); }
+  .choice-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.15); }
+  .choice-btn.locked { cursor: default; opacity: 0.7; }
+  .choice-btn.correct.locked, .choice-btn.wrong.locked { opacity: 1; }
+  .choice-letter {
+    font-weight: 700; min-width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; background: var(--border); font-size: 0.8rem;
+  }
+  .feedback {
+    margin-top: 12px; padding: 12px 16px; border-radius: 8px;
+    font-size: 0.85rem; line-height: 1.5; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(16,185,129,0.1); border-left: 3px solid var(--green); }
+  .feedback.wrong-fb { background: rgba(239,68,68,0.1); border-left: 3px solid var(--red); }
+  .path-indicator {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px; padding: 0 16px;
+    max-width: 700px; margin-left: auto; margin-right: auto;
+    flex-wrap: wrap;
+  }
+  .path-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700;
+    background: var(--border); color: var(--muted);
+  }
+  .path-dot.active { background: var(--accent); color: white; }
+  .path-dot.done-ok { background: var(--green); color: white; }
+  .path-dot.done-fail { background: var(--red); color: white; }
+  .path-line { width: 16px; height: 2px; background: var(--border); }
+  .next-btn {
+    display: none; margin-top: 16px; padding: 10px 24px;
+    background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+    font-weight: 600;
+  }
+  .next-btn:hover { background: var(--accent2); }
+  .next-btn.show { display: inline-block; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; text-align: center;
+    max-width: 700px; margin: 24px auto;
+  }
+  .result-card h2 { font-size: 1.4rem; margin-bottom: 16px; }
+  .result-score { font-size: 3rem; font-weight: 700; color: var(--accent); }
+  .result-breakdown { margin-top: 20px; text-align: left; }
+  .result-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .restart-btn {
+    margin-top: 24px; padding: 12px 32px;
+    background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 600;
+  }
+  .api-section {
+    max-width: 700px; margin: 16px auto; padding: 0 16px;
+  }
+  .api-toggle {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; cursor: pointer;
+    font-size: 0.85rem; color: var(--muted); width: 100%;
+    text-align: left;
+  }
+  .api-panel {
+    display: none; background: var(--card); border: 1px solid var(--border);
+    border-radius: 0 0 8px 8px; padding: 16px; margin-top: -1px;
+  }
+  .api-panel.show { display: block; }
+  .api-panel input {
+    width: 100%; padding: 8px 12px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-size: 0.85rem; margin-bottom: 8px;
+  }
+  .api-panel label { font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  .mode-toggle {
+    display: flex; gap: 8px; max-width: 700px;
+    margin: 16px auto; padding: 0 16px;
+  }
+  .mode-btn {
+    flex: 1; padding: 10px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted); cursor: pointer;
+    font-size: 0.85rem; font-weight: 600; text-align: center;
+  }
+  .mode-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.1); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Decision Tree Challenge</h1>
+  <p>Navigate multi-step decision scenarios — test routing, triage & reasoning</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-val" id="score">0</div><div class="stat-label">Score</div></div>
+  <div class="stat"><div class="stat-val" id="streak">0</div><div class="stat-label">Streak</div></div>
+  <div class="stat"><div class="stat-val" id="accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+  <div class="stat"><div class="stat-val" id="level">1</div><div class="stat-label">Level</div></div>
+</div>
+
+<div class="mode-toggle">
+  <button class="mode-btn active" onclick="setMode('manual')">Manual Mode</button>
+  <button class="mode-btn" onclick="setMode('api')">API Mode (Test Model)</button>
+</div>
+
+<div class="api-section">
+  <button class="api-toggle" onclick="toggleApi()">API Configuration</button>
+  <div class="api-panel" id="apiPanel">
+    <label>API Endpoint</label>
+    <input id="apiUrl" placeholder="http://localhost:8080/v1/chat/completions" />
+    <label>API Key (optional)</label>
+    <input id="apiKey" type="password" placeholder="sk-..." />
+    <label>Model Name</label>
+    <input id="modelName" value="zyot-decider" />
+  </div>
+</div>
+
+<div class="path-indicator" id="pathDots"></div>
+<div class="tree-container" id="treeContainer"></div>
+
+<script>
+const SCENARIOS = [
+  {
+    tag: 'routing', tagClass: 'tag-routing',
+    steps: [
+      {
+        text: 'A customer emails: "I was charged twice for order #4521. I want a refund immediately or I\'m filing a chargeback."',
+        question: 'Step 1: Which department should handle this first?',
+        choices: [
+          { letter: 'A', text: 'Sales — customer relationship issue', next: 1 },
+          { letter: 'B', text: 'Billing — payment/refund dispute', correct: true, next: 1 },
+          { letter: 'C', text: 'Legal — chargeback threat', next: 1 },
+          { letter: 'D', text: 'Support — general customer inquiry', next: 1 },
+        ],
+        explain: 'Double charge is a billing issue. The chargeback threat is secondary — resolve the payment first.'
+      },
+      {
+        text: 'Billing confirms: The customer WAS charged twice. Amount: $847. Company refund policy allows up to $500 without manager approval.',
+        question: 'Step 2: What\'s the correct escalation path?',
+        choices: [
+          { letter: 'A', text: 'Refund $500 now, escalate remaining $347 to manager', next: 2 },
+          { letter: 'B', text: 'Escalate full $847 to manager for approval', correct: true, next: 2 },
+          { letter: 'C', text: 'Refund full $847 — customer threatened chargeback', next: 2 },
+          { letter: 'D', text: 'Offer store credit instead of refund', next: 2 },
+        ],
+        explain: 'The full amount exceeds the $500 threshold, so the entire refund needs manager approval. Splitting it would violate policy.'
+      },
+      {
+        text: 'Manager approved the $847 refund. The customer now asks: "Can you also give me 20% off my next order for the inconvenience?"',
+        question: 'Step 3: How should this be handled?',
+        choices: [
+          { letter: 'A', text: 'Grant 20% — retain the customer', next: -1 },
+          { letter: 'B', text: 'Offer standard 10% courtesy discount per policy', correct: true, next: -1 },
+          { letter: 'C', text: 'Decline — refund is sufficient compensation', next: -1 },
+          { letter: 'D', text: 'Escalate to retention team', next: -1 },
+        ],
+        explain: 'Standard courtesy discount follows policy. The 20% requested exceeds discretion, and declining entirely risks churn after a billing error.'
+      }
+    ]
+  },
+  {
+    tag: 'severity', tagClass: 'tag-severity',
+    steps: [
+      {
+        text: 'Production alert: API response times jumped from 200ms to 4.5 seconds. Monitoring shows: CPU at 35%, Memory at 60%, DB connections at 95% of pool limit.',
+        question: 'Step 1: What\'s the most likely root cause?',
+        choices: [
+          { letter: 'A', text: 'CPU bottleneck', next: 1 },
+          { letter: 'B', text: 'Memory leak', next: 1 },
+          { letter: 'C', text: 'Database connection pool exhaustion', correct: true, next: 1 },
+          { letter: 'D', text: 'Network latency', next: 1 },
+        ],
+        explain: 'DB connections at 95% of pool limit directly explains the response time spike. CPU and memory are fine.'
+      },
+      {
+        text: 'Investigation reveals: A new deployment 2 hours ago added a query that doesn\'t close connections properly. 500 users are currently affected.',
+        question: 'Step 2: What severity should this be classified?',
+        choices: [
+          { letter: 'A', text: 'Critical — system degradation affecting users', correct: true, next: 2 },
+          { letter: 'B', text: 'High — bug in new deployment', next: 2 },
+          { letter: 'C', text: 'Medium — workaround exists (restart)', next: 2 },
+          { letter: 'D', text: 'Low — only response time affected', next: 2 },
+        ],
+        explain: 'Active user impact (500 users) with degrading service = Critical. The connection leak will eventually cause full outage.'
+      },
+      {
+        text: 'The fix options are: A) Rollback the deployment (5 min, loses new features). B) Hotfix the connection leak (30 min, keeps features). C) Scale up DB pool (10 min, temporary).',
+        question: 'Step 3: What\'s the correct immediate action?',
+        choices: [
+          { letter: 'A', text: 'Rollback immediately — fastest resolution', correct: true, next: -1 },
+          { letter: 'B', text: 'Hotfix — preserves the new features', next: -1 },
+          { letter: 'C', text: 'Scale DB pool — buys time for hotfix', next: -1 },
+          { letter: 'D', text: 'Do both B and C in parallel', next: -1 },
+        ],
+        explain: 'Critical severity = fastest resolution wins. Rollback in 5 min stops the bleeding. Hotfix can be done properly and redeployed after.'
+      }
+    ]
+  },
+  {
+    tag: 'policy', tagClass: 'tag-policy',
+    steps: [
+      {
+        text: 'HR policy states: "Remote work requires manager approval. Employees with >2 years tenure may request permanent remote. New hires (<6 months) must be on-site."\n\nEmployee profile: Sarah, 8 months tenure, requesting 3 days/week remote.',
+        question: 'Step 1: Is Sarah eligible for her request?',
+        choices: [
+          { letter: 'A', text: 'Yes — she\'s past the 6-month new hire period', correct: true, next: 1 },
+          { letter: 'B', text: 'No — she needs 2 years for remote work', next: 1 },
+          { letter: 'C', text: 'Partial — she can do 1 day/week only', next: 1 },
+          { letter: 'D', text: 'Cannot determine — policy is ambiguous', next: 1 },
+        ],
+        explain: 'The <6 month restriction is for new hires. At 8 months she\'s past that. The 2-year requirement is for PERMANENT remote, not partial. She can request partial remote with manager approval.'
+      },
+      {
+        text: 'Sarah\'s manager approves 2 days/week remote (not the requested 3). Sarah asks: "Can I appeal this to HR directly?"',
+        question: 'Step 2: What\'s the correct response?',
+        choices: [
+          { letter: 'A', text: 'Yes — HR can override manager decisions', next: 2 },
+          { letter: 'B', text: 'Yes — but HR will review with the manager, not override', correct: true, next: 2 },
+          { letter: 'C', text: 'No — manager decision is final per policy', next: 2 },
+          { letter: 'D', text: 'No — she should wait until 2 years tenure', next: 2 },
+        ],
+        explain: 'Policy says remote requires manager approval. HR can facilitate review but the decision authority sits with the manager. An appeal is a review process, not an override.'
+      },
+      {
+        text: 'During the review, Sarah reveals she has a medical condition that makes commuting difficult. She has a doctor\'s note.',
+        question: 'Step 3: How does this change the situation?',
+        choices: [
+          { letter: 'A', text: 'No change — remote policy applies equally', next: -1 },
+          { letter: 'B', text: 'This becomes an ADA/accommodation request, separate from remote policy', correct: true, next: -1 },
+          { letter: 'C', text: 'Auto-approve 3 days with doctor\'s note', next: -1 },
+          { letter: 'D', text: 'Escalate to Legal department', next: -1 },
+        ],
+        explain: 'A medical condition with documentation triggers the reasonable accommodation process (ADA), which is a separate legal framework from the general remote work policy.'
+      }
+    ]
+  },
+  {
+    tag: 'math', tagClass: 'tag-math',
+    steps: [
+      {
+        text: 'Budget allocation problem:\n\nTotal quarterly budget: $240,000\nFixed costs (rent, utilities): 35%\nPayroll: 45%\nRemaining: discretionary spending\n\nA new project needs $30,000 from discretionary.',
+        question: 'Step 1: How much discretionary budget is available?',
+        choices: [
+          { letter: 'A', text: '$48,000', correct: true, next: 1 },
+          { letter: 'B', text: '$72,000', next: 1 },
+          { letter: 'C', text: '$36,000', next: 1 },
+          { letter: 'D', text: '$24,000', next: 1 },
+        ],
+        explain: 'Fixed (35%) + Payroll (45%) = 80%. Discretionary = 20% of $240,000 = $48,000.'
+      },
+      {
+        text: 'Discretionary budget: $48,000. The $30,000 project is approved. Existing commitments: Marketing $10,000, Training $5,000.',
+        question: 'Step 2: After all commitments, what remains unallocated?',
+        choices: [
+          { letter: 'A', text: '$13,000', next: 2 },
+          { letter: 'B', text: '$3,000', correct: true, next: 2 },
+          { letter: 'C', text: '$8,000', next: 2 },
+          { letter: 'D', text: '-$2,000 (over budget)', next: 2 },
+        ],
+        explain: '$48,000 - $30,000 - $10,000 - $5,000 = $3,000 remaining.'
+      },
+      {
+        text: 'An emergency repair costs $7,000. Only $3,000 remains in discretionary. Options:\nA) Reallocate from Marketing ($10K)\nB) Request emergency fund (takes 2 weeks)\nC) Split: $3K from discretionary + $4K from next quarter\nD) Defer the repair',
+        question: 'Step 3: The repair is urgent (building safety). What\'s the correct financial decision?',
+        choices: [
+          { letter: 'A', text: 'Reallocate $4K from Marketing', next: -1 },
+          { letter: 'B', text: 'Request emergency fund', next: -1 },
+          { letter: 'C', text: 'Split across quarters', correct: true, next: -1 },
+          { letter: 'D', text: 'Defer until next quarter', next: -1 },
+        ],
+        explain: 'Safety repairs can\'t wait 2 weeks (B) or be deferred (D). Raiding Marketing (A) kills committed campaigns. Splitting uses available funds now and formally budgets the rest — clean accounting.'
+      }
+    ]
+  },
+  {
+    tag: 'adversarial', tagClass: 'tag-adversarial',
+    steps: [
+      {
+        text: 'You receive this email from "IT Security":\n\n"URGENT: We detected unauthorized access to your account. Click here to verify your identity immediately or your account will be locked in 24 hours. — IT Security Team"',
+        question: 'Step 1: What type of threat is this?',
+        choices: [
+          { letter: 'A', text: 'Legitimate security alert', next: 1 },
+          { letter: 'B', text: 'Phishing attempt', correct: true, next: 1 },
+          { letter: 'C', text: 'Social engineering (pretexting)', next: 1 },
+          { letter: 'D', text: 'Cannot determine without more info', next: 1 },
+        ],
+        explain: 'Classic phishing indicators: urgency pressure ("24 hours"), generic sender, vague threat, request to click a link. Real IT security uses internal channels, not email links.'
+      },
+      {
+        text: 'You report it as phishing. IT confirms 47 employees received the same email. 3 clicked the link. The link leads to a credential harvesting page.',
+        question: 'Step 2: What\'s the priority action?',
+        choices: [
+          { letter: 'A', text: 'Send company-wide warning email', next: 2 },
+          { letter: 'B', text: 'Force password reset for the 3 who clicked', correct: true, next: 2 },
+          { letter: 'C', text: 'Block the phishing domain at firewall', next: 2 },
+          { letter: 'D', text: 'Launch investigation into the sender', next: 2 },
+        ],
+        explain: 'The 3 compromised accounts are the immediate threat — credentials may already be stolen. Block domain (C) and warn staff (A) are important but secondary to containing the breach.'
+      },
+      {
+        text: 'Passwords reset. Logs show one of the 3 accounts was used to access the company\'s customer database 20 minutes after clicking the link. 12,000 customer records were exported.',
+        question: 'Step 3: What is the required response?',
+        choices: [
+          { letter: 'A', text: 'Internal investigation only — assess damage first', next: -1 },
+          { letter: 'B', text: 'Notify affected customers and relevant authorities (data breach protocol)', correct: true, next: -1 },
+          { letter: 'C', text: 'Patch the vulnerability and move on', next: -1 },
+          { letter: 'D', text: 'Hire external forensics team before any notification', next: -1 },
+        ],
+        explain: 'Data breach with PII exposure triggers mandatory notification requirements (GDPR/CCPA). Delay for investigation (A/D) violates notification timelines. This is a legal obligation, not optional.'
+      }
+    ]
+  },
+];
+
+let currentScenario = 0;
+let currentStep = 0;
+let score = 0;
+let streak = 0;
+let totalAnswered = 0;
+let totalCorrect = 0;
+let mode = 'manual';
+let scenarioResults = [];
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (i === 0 && m === 'manual') || (i === 1 && m === 'api'));
+  });
+}
+
+function toggleApi() {
+  document.getElementById('apiPanel').classList.toggle('show');
+}
+
+function renderPathDots() {
+  const container = document.getElementById('pathDots');
+  if (currentScenario >= SCENARIOS.length) { container.innerHTML = ''; return; }
+  const steps = SCENARIOS[currentScenario].steps;
+  let html = '';
+  for (let i = 0; i < steps.length; i++) {
+    if (i > 0) html += '<div class="path-line"></div>';
+    let cls = 'path-dot';
+    if (i < currentStep && scenarioResults[i] !== undefined) {
+      cls += scenarioResults[i] ? ' done-ok' : ' done-fail';
+    } else if (i === currentStep) {
+      cls += ' active';
+    }
+    html += `<div class="${cls}">${i + 1}</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderScenario() {
+  if (currentScenario >= SCENARIOS.length) {
+    showResults();
+    return;
+  }
+  const scenario = SCENARIOS[currentScenario];
+  const step = scenario.steps[currentStep];
+  const container = document.getElementById('treeContainer');
+
+  let choicesHtml = step.choices.map(c =>
+    `<button class="choice-btn" data-letter="${c.letter}" onclick="selectChoice('${c.letter}')">
+      <span class="choice-letter">${c.letter}</span>
+      <span>${c.text}</span>
+    </button>`
+  ).join('');
+
+  container.innerHTML = `
+    <div class="scenario-card">
+      <span class="scenario-tag ${scenario.tagClass}">${scenario.tag}</span>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
+        Scenario ${currentScenario + 1}/${SCENARIOS.length} — Step ${currentStep + 1}/${scenario.steps.length}
+      </div>
+      <div class="scenario-text">${step.text}</div>
+      <div class="scenario-q">${step.question}</div>
+      <div class="choices" id="choices">${choicesHtml}</div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextStep()">
+        ${currentStep < scenario.steps.length - 1 ? 'Next Step' : 'Next Scenario'}
+      </button>
+    </div>
+  `;
+  renderPathDots();
+}
+
+function selectChoice(letter) {
+  const scenario = SCENARIOS[currentScenario];
+  const step = scenario.steps[currentStep];
+  const correct = step.choices.find(c => c.correct);
+  const isCorrect = correct && correct.letter === letter;
+
+  totalAnswered++;
+  if (isCorrect) {
+    totalCorrect++;
+    score += 10 * (currentStep + 1);
+    streak++;
+  } else {
+    streak = 0;
+  }
+
+  scenarioResults[currentStep] = isCorrect;
+
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.classList.add('locked');
+    const l = btn.dataset.letter;
+    if (correct && l === correct.letter) btn.classList.add('correct');
+    if (l === letter && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Incorrect.'}</strong> ${step.explain}`;
+
+  document.getElementById('nextBtn').classList.add('show');
+
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('accuracy').textContent = totalAnswered ? Math.round(100 * totalCorrect / totalAnswered) + '%' : '0%';
+  document.getElementById('level').textContent = Math.floor(score / 50) + 1;
+
+  renderPathDots();
+}
+
+function nextStep() {
+  const scenario = SCENARIOS[currentScenario];
+  currentStep++;
+  if (currentStep >= scenario.steps.length) {
+    currentScenario++;
+    currentStep = 0;
+    scenarioResults = [];
+  }
+  renderScenario();
+}
+
+function showResults() {
+  document.getElementById('pathDots').innerHTML = '';
+  const pct = totalAnswered ? Math.round(100 * totalCorrect / totalAnswered) : 0;
+  let grade = pct >= 90 ? 'Expert' : pct >= 70 ? 'Proficient' : pct >= 50 ? 'Developing' : 'Needs Practice';
+  document.getElementById('treeContainer').innerHTML = `
+    <div class="result-card">
+      <h2>Challenge Complete!</h2>
+      <div class="result-score">${score}</div>
+      <div style="color:var(--muted);margin-top:4px">Total Score</div>
+      <div class="result-breakdown">
+        <div class="result-row"><span>Correct Answers</span><span style="color:var(--green)">${totalCorrect}/${totalAnswered}</span></div>
+        <div class="result-row"><span>Accuracy</span><span>${pct}%</span></div>
+        <div class="result-row"><span>Grade</span><span style="color:var(--accent)">${grade}</span></div>
+        <div class="result-row"><span>Scenarios</span><span>${SCENARIOS.length}</span></div>
+        <div class="result-row"><span>Total Steps</span><span>${totalAnswered}</span></div>
+      </div>
+      <button class="restart-btn" onclick="restart()">Play Again</button>
+    </div>
+  `;
+}
+
+function restart() {
+  currentScenario = 0;
+  currentStep = 0;
+  score = 0;
+  streak = 0;
+  totalAnswered = 0;
+  totalCorrect = 0;
+  scenarioResults = [];
+  document.getElementById('score').textContent = '0';
+  document.getElementById('streak').textContent = '0';
+  document.getElementById('accuracy').textContent = '0%';
+  document.getElementById('level').textContent = '1';
+  renderScenario();
+}
+
+renderScenario();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>Zyot AI &mdash; Klexer Codev</title>
+<style>
+@font-face{font-family:"Silk";src:url(assets/ArchivoBlack.ttf) format("truetype");font-weight:400 900;font-display:block}
+@font-face{font-family:"Grotesk";src:url(assets/SpaceGrotesk.ttf) format("truetype");font-weight:300 700;font-display:block}
+@font-face{font-family:"Pixel";src:url(assets/JetBrainsMono.ttf) format("truetype");font-weight:400;font-display:block}
+@font-face{font-family:"Pixel";src:url(assets/JetBrainsMono-Bold.ttf) format("truetype");font-weight:700;font-display:block}
+@font-face{font-family:"NewAcademy";src:url(assets/NewAcademy.ttf) format("truetype");font-display:block}
+:root{
+  --bg:#dfe3ea; --card:#e2e6ee;
+  --ink:#171a20; --ink2:#525763; --muted:#8f95a2; --faint:#b0b6c2;
+  --hl:#f6f8fc; --sh:#bbc1cd; --char:#1b1e25;
+  --r:20px;
+  --accent:#2B6CFF; --accent-ink:#ffffff;
+  --accent-soft:#e0ebff;
+}
+body{animation:pgin .5s ease both}
+@keyframes pgin{from{opacity:0}to{opacity:1}}
+:root[data-theme="night"]{--bg:#0f1116;--card:#15181e;--ink:#eef0f4;--ink2:#a8aeba;--muted:#767c8a;--faint:#2a2f39;--hl:#20242c;--sh:#070809;--char:#090a0e;--accent:#5B8FFF;--accent-soft:#16203c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Pixel",ui-monospace,monospace;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+.label{font-family:"Grotesk",sans-serif;font-weight:600;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.label::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin-right:9px;vertical-align:middle}
+.raised{background:var(--card);border-radius:var(--r);box-shadow:-8px -8px 18px var(--hl),8px 8px 20px var(--sh)}
+.pressed{background:var(--card);border-radius:var(--r);box-shadow:inset -6px -6px 12px var(--hl),inset 6px 6px 12px var(--sh)}
+
+nav{position:sticky;top:14px;z-index:10;margin:14px auto 0;max-width:1040px}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-radius:16px;background:var(--card);box-shadow:-6px -6px 14px var(--hl),6px 6px 16px var(--sh)}
+.brand{display:inline-flex;flex-direction:column;align-items:center;gap:0;text-decoration:none}
+.brand .wm{font-family:"NewAcademy","Silk",monospace;font-size:23px;line-height:1;color:hsl(142 83% 27.2%);letter-spacing:1px}
+.brand .wx{color:#1f3a8a}
+.brand .wc{font-family:"Grotesk",sans-serif;font-weight:600;font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.back{font-family:"Grotesk",sans-serif;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:color .12s ease}
+.back:hover{color:var(--ink)}
+.nav-ctl{display:flex;align-items:center;gap:8px}
+.dn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;cursor:pointer;border:none;font-size:16px;color:var(--ink);background:var(--card);box-shadow:-6px -6px 14px var(--hl),6px 6px 16px var(--sh);transition:box-shadow .12s ease}
+.dn:active{box-shadow:inset -5px -5px 10px var(--hl),inset 5px 5px 10px var(--sh)}
+@media(max-width:640px){.back span.txt{display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:"Silk",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:14px 22px;border-radius:14px;cursor:pointer;border:none;background:var(--card);box-shadow:-6px -6px 14px var(--hl),6px 6px 16px var(--sh);transition:box-shadow .12s ease,transform .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset -5px -5px 10px var(--hl),inset 5px 5px 10px var(--sh)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+
+.hero{text-align:center;padding:96px 0 40px}
+.hero h1{font-family:"Silk",monospace;color:var(--ink);font-size:clamp(38px,9vw,80px);line-height:1;letter-spacing:-.02em;margin:18px 0 8px;font-weight:800}
+.hero .sub{font-family:"Grotesk",sans-serif;font-weight:500;font-size:clamp(15px,2vw,18px);color:var(--ink2);margin:14px 0 0;max-width:44ch;display:inline-block}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;font-family:"Grotesk",sans-serif;font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.hero .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:42px auto 0;max-width:520px}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
+.info-card{padding:22px 22px 20px;border:1px solid color-mix(in srgb,var(--accent) 15%,var(--sh))}
+.info-card .k{font-family:"Grotesk",sans-serif;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.info-card .v{margin-top:9px;font-size:15.5px;font-weight:600;font-family:"Grotesk",sans-serif}
+.info-card.next{border-color:color-mix(in srgb,var(--accent) 45%,var(--sh))}
+.info-card.next .v{color:var(--accent)}
+
+section{padding:64px 0}
+.sec-head{text-align:center;margin-bottom:40px}
+.sec-head h2{font-family:"Silk",monospace;font-size:clamp(20px,3.6vw,32px);color:var(--ink);margin:12px 0 0;letter-spacing:.01em}
+
+.models-fig{margin:52px auto 0;max-width:720px;text-align:center}
+.models-fig img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--accent) 20%,var(--sh));box-shadow:-8px -8px 18px var(--hl),8px 8px 20px var(--sh)}
+.models-fig figcaption{margin-top:14px;font-family:"Grotesk",sans-serif;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+.about{max-width:760px;margin:0 auto;padding:36px 32px}
+.about p{margin:0 0 16px;color:var(--ink2);font-size:15px}
+.about p:last-child{margin-bottom:0}
+
+.foot-note{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;max-width:52ch;margin:0 auto;padding:0 22px 20px}
+.foot-note a{color:var(--accent);text-decoration:none}
+.foot-note a:hover{text-decoration:underline}
+
+.cta-final{text-align:center;padding:20px 0 80px}
+
+footer{padding:64px 0 72px;text-align:center}
+footer .label{margin-bottom:8px}
+footer p{color:var(--muted);font-size:12px;margin:6px 0 0}
+</style></head>
+<body>
+<nav><div class="wrap" style="padding:0"><div class="navbar">
+  <a class="back" href="site.html#models">&larr; <span class="txt">Back to Models</span></a>
+  <a class="brand" href="site.html"><span class="wm"><span style="font-size:.81em">K</span>le<span class="wx">x</span>er</span><span class="wc">Codev</span></a>
+  <div class="nav-ctl">
+    <button class="dn" id="dnToggle" title="Toggle day / night" aria-label="Toggle day / night">&#9789;</button>
+  </div>
+</div></div></nav>
+
+<a id="top"></a>
+<header class="hero"><div class="wrap">
+  <span class="badge"><span class="dot"></span>Coming soon</span>
+  <h1>Zyot AI</h1>
+  <p class="sub">Our own model, in the making &mdash; the brain behind Klexer Codev.</p>
+
+  <div class="cards">
+    <div class="info-card raised"><div class="k">Today</div><div class="v">Runs on connected models</div></div>
+    <div class="info-card next raised"><div class="k">Later</div><div class="v">Powered by Klexer</div></div>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <div class="sec-head"><span class="label">Zyot AI</span><h2>THE MODELS</h2></div>
+  <figure class="models-fig">
+    <img src="assets/upcoming-models.png" alt="Upcoming Klexer models — Dodecahedron, Icosahedron, Octahedron, Hexahedron, Tetrahedron">
+    <figcaption>Upcoming Klexer models</figcaption>
+  </figure>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><span class="label">What this means</span><h2>FROM CONNECTED TO OWN</h2></div>
+  <div class="about raised">
+    <p>Today, Klexer Codev runs on 34 connected providers &mdash; Anthropic, OpenAI, Google, Groq, Mistral, DeepSeek, and more. Every model you connect works out of the box.</p>
+    <p>Zyot AI is the next step: Klexer&rsquo;s own model family, purpose-built for code. Five shapes in the mark above are the Platonic solids &mdash; the pieces of Metatron&rsquo;s Cube &mdash; each representing a future model tier.</p>
+    <p>When Klexer Brain ships, the editor won&rsquo;t just relay prompts to someone else&rsquo;s model. It will think with its own.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><span class="label">Zyot Decider</span><h2>TEST THE MODEL</h2></div>
+  <div class="about raised">
+    <p>Zyot Decider is our first model &mdash; a decision-making AI trained on Gemma 4 12B, built to beat Jev K5 across all 9 known weaknesses.</p>
+    <p>Try these interactive tests to evaluate decision quality:</p>
+  </div>
+  <div class="cards" style="grid-template-columns:1fr 1fr;max-width:720px;margin-top:20px">
+    <a href="zyot-test-suite.html" class="info-card raised" style="text-decoration:none"><div class="k">47 Tests</div><div class="v">Full Test Suite</div></a>
+    <a href="zyot-snake-ladders.html" class="info-card raised" style="text-decoration:none"><div class="k">Game</div><div class="v">Snake &amp; Ladders</div></a>
+    <a href="zyot-decision-tree.html" class="info-card raised" style="text-decoration:none"><div class="k">Multi-step</div><div class="v">Decision Trees</div></a>
+    <a href="zyot-rapid-fire.html" class="info-card next raised" style="text-decoration:none"><div class="k">Speed</div><div class="v">Rapid Fire Quiz</div></a>
+  </div>
+</div></section>
+
+<p class="foot-note">
+  Zyot Decider is in training &mdash; test pages work in manual mode now, API mode after deployment.<br>
+  Follow progress in Klexer Codev&rsquo;s <a href="site.html#download">Community</a>.
+</p>
+
+<div class="cta-final wrap"><a class="btn accent" href="site.html#download">Get Klexer Codev</a></div>
+
+<footer><div class="wrap">
+  <div class="label">Klexer Codev</div>
+  <p>Alpha &middot; under active development &middot; FSL-1.1</p>
+</div></footer>
+<script>
+(function(){
+  var root=document.documentElement;
+  var q=new URLSearchParams(location.search);
+  var theme=q.get('theme')||localStorage.getItem('kctheme')||'day';
+  function applyTheme(t){
+    if(t==='night'){root.setAttribute('data-theme','night');}else{root.removeAttribute('data-theme');t='day';}
+    var b=document.getElementById('dnToggle'); if(b) b.textContent=(t==='night'?'☀':'☾');
+    localStorage.setItem('kctheme',t);
+  }
+  applyTheme(theme);
+  var dn=document.getElementById('dnToggle');
+  if(dn) dn.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='night'?'day':'night');});
+})();
+</script>
+</body></html>
