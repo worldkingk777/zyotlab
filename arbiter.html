@@ -173,7 +173,7 @@ footer a:hover { color: var(--accent); }
 <div class="wrap">
 
   <nav>
-    <a href="index.html" class="logo"><span class="dot"></span>Zyot Lab</a>
+    <a href="index.html" class="logo">Zyot Lab</a>
     <a href="index.html" class="back">← Back to models</a>
   </nav>
 
@@ -190,7 +190,7 @@ footer a:hover { color: var(--accent); }
       +15pp above base Gemma 3 4B on ARC-Challenge reasoning.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://huggingface.co/hiteshluke/zyot-decider-v3-4b-lora" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">
         Open on Hugging Face →
       </a>
       <a class="btn btn-ghost" href="#usage">Usage</a>
@@ -307,7 +307,7 @@ from peft import PeftModel
 import torch
 
 base = 'unsloth/gemma-3-4b-it'
-adapter = 'hiteshluke/zyot-decider-v3-4b-lora'
+adapter = 'hiteshluke/arbiter-4b'
 
 tok = AutoTokenizer.from_pretrained(base)
 m = AutoModelForCausalLM.from_pretrained(base,
@@ -394,7 +394,8 @@ POST http://127.0.0.1:8081/v1/chat/completions</code></pre>
 
   <footer>
     Zyot Lab · A Codekins Pvt Ltd model family ·
-    <a href="https://huggingface.co/hiteshluke/zyot-decider-v3-4b-lora" target="_blank" rel="noopener">HuggingFace</a> ·
+    <a href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">HuggingFace</a> ·
+    <a href="https://github.com/CodekinsTech/arbiter" target="_blank" rel="noopener">GitHub</a> ·
     <a href="index.html">All models</a>
   </footer>
 </div>

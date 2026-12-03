@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zyot Lab v2 — Compact models that reason, decide and act</title>
+<meta name="description" content="Zyot Lab is the model research group at Codekins. We build compact AI models that reason, decide and act, on servers, laptops and phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#07080a;--bg2:#0c0e12;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef0f3;--mut:#8b919c;--dim:#5c626c;--acc:#7da2ff;--acc2:#b9cbff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:50;border-bottom:1px solid transparent;transition:.3s}
+nav.s{background:rgba(7,8,10,.78);backdrop-filter:blur(14px);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;height:68px;gap:40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.links{display:flex;gap:28px;margin-left:auto;font-size:14px;color:var(--mut)}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:500;transition:.2s;white-space:nowrap}
+.btn.p{background:var(--ink);color:#07080a}.btn.p:hover{background:#fff}
+.btn.g{border:1px solid var(--line2);color:var(--ink)}.btn.g:hover{border-color:rgba(255,255,255,.35)}
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--mut)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(52px,7vw,104px);line-height:.98;letter-spacing:-.02em;margin:26px 0 28px}
+h1 em{color:var(--acc2)}
+.lede{font-size:19px;color:var(--mut);max-width:520px}
+.cta{display:flex;gap:12px;margin-top:38px;flex-wrap:wrap}
+#globe{width:100%;aspect-ratio:1;max-width:620px;justify-self:end}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+/* strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip div{padding:26px 0;border-left:1px solid var(--line);padding-left:24px}
+.strip div:first-child{border-left:0;padding-left:0}
+.strip b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:32px;line-height:1.1}
+.strip span{color:var(--mut);font-size:13.5px}
+/* sections */
+section.s{padding:140px 0}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px}
+.sh h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:1.02;letter-spacing:-.015em;margin-top:18px}
+.sh p{color:var(--mut);font-size:17px;max-width:460px;justify-self:end}
+.num{color:var(--dim)}
+/* models */
+.group{border-top:1px solid var(--line2)}
+.ghead{display:flex;justify-content:space-between;padding:18px 0;color:var(--mut)}
+.model{display:grid;grid-template-columns:96px 1.1fr 1.6fr 160px;gap:32px;align-items:center;padding:28px 0;border-top:1px solid var(--line);transition:background .3s}
+.model:hover{background:linear-gradient(90deg,transparent,rgba(125,162,255,.04),transparent)}
+.model canvas{width:72px;height:72px}
+.model h3{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.model .k{color:var(--dim);margin-top:4px}
+.model p{color:var(--mut);font-size:15px}
+.model .st{justify-self:end;display:flex;align-items:center;gap:8px;color:var(--mut)}
+.model .st i{width:6px;height:6px;border-radius:50%;background:#3ddc97}
+.model .st.t i{background:#f5b94a}
+.model .go{color:var(--acc);font-size:13px;margin-top:8px;display:inline-block}
+/* evals */
+.evals{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:36px}
+.panel h3{font-size:20px;font-weight:500}
+.panel .k{color:var(--dim);margin:6px 0 30px}
+.bar{margin-bottom:22px}
+.bar .r{display:flex;justify-content:space-between;font-size:14px;margin-bottom:9px}
+.bar .r b{font-weight:500;font-variant-numeric:tabular-nums}
+.bar .t{height:6px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#4f74e6,var(--acc2));transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.panel .note{color:var(--dim);font-size:12.5px;margin-top:26px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px}
+.kpis div{border:1px solid var(--line);border-radius:18px;padding:30px}
+.kpis b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:48px;line-height:1}
+.kpis span{color:var(--mut);font-size:14px;display:block;margin-top:12px}
+/* principles */
+.prin{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line2)}
+.prin div{padding:40px 36px 0 0}
+.prin div+div{padding-left:36px;border-left:1px solid var(--line)}
+.prin h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px;line-height:1.1;margin:18px 0 14px}
+.prin p{color:var(--mut);font-size:15px}
+/* deploy */
+.dep{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.dcard{border:1px solid var(--line);border-radius:18px;padding:32px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);display:flex;flex-direction:column;min-height:280px;transition:.3s}
+.dcard:hover{border-color:var(--line2);transform:translateY(-3px)}
+.dcard h3{font-size:21px;font-weight:500;margin:auto 0 10px}
+.dcard p{color:var(--mut);font-size:15px}
+.dcard .mono{color:var(--dim)}
+.dcard .arr{color:var(--acc);margin-top:18px;font-size:14px}
+/* dev */
+.dev{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.dev h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,4.6vw,60px);line-height:1.02;margin:18px 0 20px}
+.dev p{color:var(--mut);font-size:17px}
+.code{background:#0b0d11;border:1px solid var(--line);border-radius:16px;overflow:hidden;font:13.5px/1.75 "JetBrains Mono",monospace}
+.code .bar2{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
+.code pre{padding:22px 24px;overflow:auto;color:#c9ced8}
+.c1{color:#7da2ff}.c2{color:#9fe0b8}.c3{color:#5c626c}
+/* try */
+.try{text-align:center;padding:120px 0 40px;position:relative}
+.try img{width:min(360px,80%);height:auto;display:block;margin:0 auto 36px;filter:drop-shadow(0 0 40px rgba(125,162,255,.22))}
+.try h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,5.5vw,72px);line-height:1.05;letter-spacing:-.02em}
+.try p{color:var(--mut);margin:20px auto 34px;max-width:520px;font-size:18px}
+.try .cta{justify-content:center}
+/* closing */
+.zw{font-family:Orbitron,Inter,sans-serif;font-weight:900;font-size:.78em;letter-spacing:.11em;margin-left:.12em;background:linear-gradient(180deg,#e9ecf1 0%,#9ea5b0 48%,#d2d6dd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#b9bec7}
+.close{text-align:center;padding:160px 0;position:relative;overflow:hidden}
+.close h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(48px,7vw,96px);line-height:1;letter-spacing:-.02em}
+.close p{color:var(--mut);margin:24px auto 40px;max-width:520px;font-size:18px}
+.close .cta{justify-content:center}
+.close:before{content:"";position:absolute;left:50%;top:60%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(125,162,255,.14),transparent);pointer-events:none}
+footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
+.fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+.fg h5{color:var(--dim);margin-bottom:16px;font-weight:400}
+.fg a{display:block;color:var(--mut);margin-bottom:10px}.fg a:hover{color:var(--ink)}
+.fg p{color:var(--mut);max-width:300px;margin-top:14px}
+.fb{display:flex;justify-content:space-between;color:var(--dim);margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:900px){
+ .links{display:none}.hero .wrap,.sh,.evals,.dev,.dep,.prin,.kpis{grid-template-columns:1fr}
+ #globe{justify-self:center;max-width:440px}.sh p{justify-self:start}
+ .strip .wrap{grid-template-columns:1fr 1fr}.strip div:nth-child(3){border-left:0;padding-left:0}
+ .model{grid-template-columns:64px 1fr;gap:18px}.model p{grid-column:2}.model .st{grid-column:2;justify-self:start}.model canvas{width:56px;height:56px}
+ .prin div,.prin div+div{padding:32px 0;border-left:0;border-bottom:1px solid var(--line)}
+ .fg{grid-template-columns:1fr 1fr}
+}
+
+.atmo{background:#020309;min-height:100vh;justify-content:center;text-align:center}
+.atmo .hc{display:block!important;position:relative;z-index:2;max-width:980px}
+.atmo h1{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:-.035em;font-size:clamp(46px,6.6vw,92px);line-height:1.04;color:#f2f5ff}
+.atmo .gt{color:#ffffff;font-weight:500}
+.atmo .lede{margin:0 auto;color:rgba(225,232,255,.72)}.atmo .cta{justify-content:center}.atmo .eyebrow{color:rgba(210,220,255,.7)}
+.sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#020309 0%,#050a1c 40%,#081129 54%,#040713 80%,#020309 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform}
+.g1{left:50%;top:58%;width:150vw;height:46vh;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(150,170,220,.30),rgba(70,95,170,.16) 45%,transparent 75%);animation:breathe 14s ease-in-out infinite}
+.g2{left:20%;top:30%;width:60vw;height:50vh;background:radial-gradient(closest-side,rgba(50,75,160,.16),transparent);animation:drift 22s ease-in-out infinite}
+.g3{right:-10%;top:50%;width:55vw;height:45vh;background:radial-gradient(closest-side,rgba(90,90,150,.10),transparent);animation:drift 26s ease-in-out infinite reverse}
+.grain{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}50%{transform:translate(-50%,-48%) scale(1.08);opacity:1}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(6vw,-4vh)}}
+.hfoot{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:space-between;padding:0 32px;color:rgba(210,220,255,.55);z-index:2}
+.atmo:after{display:none}
+
+.bw{font-family:Orbitron,Inter,sans-serif;font-weight:900;font-size:15px;letter-spacing:.14em}
+.bigname{font-family:Orbitron,Inter,sans-serif;font-weight:900;font-size:clamp(44px,9vw,132px);line-height:1;letter-spacing:.11em;padding-left:.11em;margin:30px 0 26px;background:linear-gradient(180deg,#e9ecf1 0%,#9ea5b0 48%,#d2d6dd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#b9bec7;-webkit-text-stroke:1px rgba(180,188,200,.35);white-space:nowrap}
+.atmo h1{font-size:clamp(24px,2.8vw,38px)!important;letter-spacing:-.015em!important;margin:0 0 20px!important}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#eef0f3" stroke-width="1.4"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2v20M3 7l9 5 9-5" opacity=".45"/></svg><span class="bw">ZYOT LAB</span></a>
+  <div class="links"><a href="#models">Models</a><a href="#evaluations">Evaluations</a><a href="#approach">Approach</a><a href="#developers">Developers</a></div>
+  <a class="btn g" href="mailto:contactcodekinstech@gmail.com">Talk to us</a>
+</div></nav>
+
+<header class="hero atmo">
+  <div class="sky"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="grain"></i></div>
+  <div class="wrap hc">
+    <div class="eyebrow mono rv"><i></i>Model research · Codekins</div>
+    <div class="bigname rv">ZYOT LAB</div>
+    <h1 class="rv"><span class="gt">Intelligence,</span> sized to fit.</h1>
+    <p class="lede rv">Zyot Lab designs AI models that reason, decide and act — small enough to run on a laptop or a phone, measured carefully enough to trust.</p>
+    <div class="cta rv"><a class="btn p" href="#models">Explore the models →</a><a class="btn g" href="#evaluations">Read the evaluations</a></div>
+  </div>
+  <div class="hfoot mono"><span>Trained on NVIDIA GPUs</span><span>Open weights · Hugging Face</span></div>
+</header>
+
+<div class="strip"><div class="wrap">
+  <div><b>9</b><span>Models in the Zyot family</span></div>
+  <div><b>4B</b><span>Parameters in our open decision model</span></div>
+  <div><b>Offline</b><span>Phone automation with no cloud</span></div>
+  <div><b>NVIDIA</b><span>GPUs power every training run</span></div>
+</div></div>
+
+<section class="s" id="models"><div class="wrap">
+  <div class="sh"><div><div class="mono num rv">01 — The family</div><h2 class="rv">One geometry.<br>Many shapes of intelligence.</h2></div>
+  <p class="rv">Every Zyot model takes its name and mark from a geometric solid. Each one is tuned for a single job and sized for where it runs.</p></div>
+
+  <div class="group rv"><div class="ghead mono"><span>General models</span><span>In Klexer Codev</span></div>
+    <div class="model"><canvas data-s="cube" data-c="#ef6b6b"></canvas><div><h3>ZyotHexa</h3><div class="k mono">200K context · Vision · Tools</div></div><p>Our deepest reasoner, for system design, long investigations and problems that need careful thought.</p><div class="st mono"><i></i>Available</div></div>
+    <div class="model"><canvas data-s="tetra" data-c="#f5c451"></canvas><div><h3>ZyotTetra</h3><div class="k mono">1M context · Vision · Tools</div></div><p>The everyday engine for writing code, analysing documents and multi-step work across very long contexts.</p><div class="st mono"><i></i>Available</div></div>
+    <div class="model"><canvas data-s="sphere" data-c="#4fd6ea"></canvas><div><h3>Zyot Free</h3><div class="k mono">262K context · Tools</div></div><p>A capable coding model at no cost, so anyone can start building without a key or a card.</p><div class="st mono"><i></i>Available</div></div>
+  </div>
+
+  <div class="group rv"><div class="ghead mono"><span>On-device models</span><span>Private by design</span></div>
+    <div class="model"><canvas data-s="ico" data-c="#f7924a"></canvas><div><h3>Zyot Flux</h3><div class="k mono">128K context · Local</div></div><p>Runs entirely on your own machine — no network round-trip, and nothing leaves the device.</p><div class="st mono"><i></i>Available</div></div>
+    <div class="model"><canvas data-s="dodeca" data-c="#8fb0ff"></canvas><div><h3>Axton</h3><div class="k mono">21 phone tools · Offline</div></div><p>Turns plain requests into real actions on an Android phone — calls, messages, settings, apps — without any cloud.<br><a class="go" href="https://huggingface.co/hiteshluke/axton-v6-gguf" target="_blank" rel="noopener">Hugging Face →</a></p><div class="st mono"><i></i>Testing</div></div>
+    <div class="model"><canvas data-s="tetra" data-c="#5eead4"></canvas><div><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · 31 languages</div></div><p>Natural speech, fully offline. A distilled model that needs 2–4 denoising steps instead of 32.</p><div class="st mono"><i></i>Testing</div></div>
+  </div>
+
+  <div class="group rv"><div class="ghead mono"><span>Decision models</span><span>Open weights</span></div>
+    <div class="model"><canvas data-s="octa" data-c="#4fdc9e"></canvas><div><h3>Arbiter</h3><div class="k mono">v3.3 · 4B · Gemma 3 base</div></div><p>Answers yes/no, multiple-choice and scoring questions in a single forward pass, with a dedicated trained decision head.<br><a class="go" href="arbiter.html">Model card →</a> · <a class="go" href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">Hugging Face →</a> · <a class="go" href="https://github.com/CodekinsTech/arbiter" target="_blank" rel="noopener">GitHub →</a></p><div class="st mono"><i></i>On Hugging Face</div></div>
+    <div class="model"><canvas data-s="octa2" data-c="#7fe3c0"></canvas><div><h3>Zyot Decider</h3><div class="k mono">Compact · Edge</div></div><p>Fast, dependable judgments for classification, routing and yes/no reasoning inside apps and agents.<br><a class="go" href="zyot-decider.html">Model card →</a> · <a class="go" href="https://huggingface.co/hiteshluke/zyot-decider-12b-gguf" target="_blank" rel="noopener">Hugging Face →</a></p><div class="st mono"><i></i>Available</div></div>
+  </div>
+
+  <div class="group rv"><div class="ghead mono"><span>Next</span><span>First-party foundation</span></div>
+    <div class="model"><canvas data-s="dodeca" data-c="#a98bff"></canvas><div><h3>Zyot AI</h3><div class="k mono">Foundation model</div></div><p>Our own base model, trained from the ground up to become the core of everything we ship.</p><div class="st t mono"><i></i>In training</div></div>
+  </div>
+</div></section>
+
+<section class="s" id="evaluations" style="padding-top:40px"><div class="wrap">
+  <div class="sh"><div><div class="mono num rv">02 — Evaluations</div><h2 class="rv">Numbers we can<br>stand behind.</h2></div>
+  <p class="rv">Public benchmarks, fixed sample sizes and strict scoring. If a result needs a footnote, the footnote is right here.</p></div>
+  <div class="evals">
+    <div class="panel rv"><h3>Arbiter v3.3</h3><div class="k mono">4B parameters · one pass per question</div>
+      <div class="bar"><div class="r"><span>BoolQ</span><b>84.9%</b></div><div class="t"><i data-w="84.9"></i></div></div>
+      <div class="bar"><div class="r"><span>ARC-Challenge</span><b>73.8%</b></div><div class="t"><i data-w="73.8"></i></div></div>
+      <div class="bar"><div class="r"><span>OpenBookQA</span><b>72.2%</b></div><div class="t"><i data-w="72.2"></i></div></div>
+      <div class="bar"><div class="r"><span>CommonsenseQA</span><b>70.6%</b></div><div class="t"><i data-w="70.6"></i></div></div>
+      <div class="note">BoolQ: 1,000 validation items. ARC-Challenge and OpenBookQA: 500 test items each. CommonsenseQA: 500 validation items.</div>
+    </div>
+    <div class="panel rv"><h3>Axton</h3><div class="k mono">21 phone tools · strict exact match</div>
+      <div class="bar"><div class="r"><span>DroidCall — intent accuracy</span><b>90.5%</b></div><div class="t"><i data-w="90.5"></i></div></div>
+      <div class="bar"><div class="r"><span>ZyotAct-Bench</span><b>100%</b></div><div class="t"><i data-w="100"></i></div></div>
+      <div class="note">A call only counts when the tool and every argument match exactly. All runs are fully offline, on-device.</div>
+    </div>
+    <div class="panel rv"><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · English word error rate · lower is better</div>
+      <div class="bar"><div class="r"><span>Odelam · 4 steps</span><b>3.3%</b></div><div class="t"><i data-w="33"></i></div></div>
+      <div class="bar"><div class="r"><span>Odelam · 2 steps</span><b>4.0%</b></div><div class="t"><i data-w="40"></i></div></div>
+      <div class="bar"><div class="r"><span>Base model · 32 steps</span><b>3.0%</b></div><div class="t"><i data-w="30"></i></div></div>
+      <div class="bar"><div class="r"><span>Base model at 2 steps</span><b>21.0%</b></div><div class="t"><i data-w="100"></i></div></div>
+      <div class="note">Measured with Whisper-small ASR on 40 English sentences (bars scaled to the worst result).</div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="rv"><b>355 ms</b><span>Median time for Arbiter to reach a decision</span></div>
+    <div class="rv"><b>+14 pts</b><span>Arbiter over base Gemma 3 4B on ARC-Challenge</span></div>
+    <div class="rv"><b>0</b><span>Network calls needed by Axton or Zyot Flux</span></div>
+  </div>
+</div></section>
+
+<section class="s" id="approach" style="padding-top:40px"><div class="wrap">
+  <div class="sh"><div><div class="mono num rv">03 — Approach</div><h2 class="rv">How we build.</h2></div>
+  <p class="rv">Three ideas shape every model we train, from the smallest decider to the foundation model in progress.</p></div>
+  <div class="prin">
+    <div class="rv"><div class="mono num">i.</div><h3>Right-sized, not oversized.</h3><p>A focused 4B model that decides well beats a giant one that is slow and costly. We pick the smallest model that does the job properly.</p></div>
+    <div class="rv"><div class="mono num">ii.</div><h3>Private where it matters.</h3><p>Phones and laptops can now run real intelligence. When data is personal, the model goes to the device — not the other way round.</p></div>
+    <div class="rv"><div class="mono num">iii.</div><h3>Measured in the open.</h3><p>We publish weights, sample sizes and methods, so others can check our work instead of taking our word for it.</p></div>
+  </div>
+</div></section>
+
+<section class="s" style="padding-top:40px"><div class="wrap">
+  <div class="sh"><div><div class="mono num rv">04 — In production</div><h2 class="rv">Where Zyot runs today.</h2></div>
+  <p class="rv">Our models already power real products from Codekins, on desktops and phones.</p></div>
+  <div class="dep">
+    <a class="dcard rv" href="https://klexer.ai" target="_blank" rel="noopener"><span class="mono">Desktop · IDE</span><h3>Klexer Codev</h3><p>A memory-native IDE with parallel agents, running on ZyotHexa, ZyotTetra and Zyot Free — or fully offline.</p><span class="arr">klexer.ai →</span></a>
+    <a class="dcard rv" href="https://klexer.ai/klexbots" target="_blank" rel="noopener"><span class="mono">Desktop · AI team</span><h3>Klexbots</h3><p>A team of AI coworkers on your desktop. Kryx plans the work and hands it to the team.</p><span class="arr">klexer.ai/klexbots →</span></a>
+    <a class="dcard rv" href="https://codekins.tech" target="_blank" rel="noopener"><span class="mono">Android · On-device</span><h3>Phone automation</h3><p>Axton brings offline, private phone control to Codekins apps on Android.</p><span class="arr">codekins.tech →</span></a>
+  </div>
+</div></section>
+
+<section class="s" id="developers" style="padding-top:40px"><div class="wrap dev">
+  <div><div class="mono num rv">05 — Developers</div><h2 class="rv">Familiar API.<br>Different engine.</h2>
+  <p class="rv">Zyot models speak the OpenAI-compatible format, so most existing code only needs a new base URL. API access is opening to teams in stages.</p>
+  <div class="cta rv"><a class="btn p" href="mailto:contactcodekinstech@gmail.com?subject=Zyot%20API%20access">Request API access</a><a class="btn g" href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">Weights on Hugging Face</a></div></div>
+  <div class="code rv"><div class="bar2"><span>quickstart.py</span><span>Python</span></div><pre><span class="c1">from</span> openai <span class="c1">import</span> OpenAI
+
+client = OpenAI(base_url=<span class="c2">"https://api.zyotlab.com/v1"</span>)
+
+reply = client.chat.completions.create(
+    model=<span class="c2">"zyot-tetra"</span>,
+    messages=[{<span class="c2">"role"</span>: <span class="c2">"user"</span>,
+               <span class="c2">"content"</span>: <span class="c2">"Summarise this design doc"</span>}],
+)
+<span class="c3"># → a considered answer</span>
+print(reply.choices[0].message.content)</pre></div>
+</div></section>
+
+<section class="try"><div class="wrap">
+  <img class="rv" src="laptop.png" alt="Klexer Codev on a laptop">
+  <h2 class="rv">Try Zyot models today.</h2>
+  <p class="rv">Available now in Klexer Codev — start building with AI that actually works.</p>
+  <div class="cta rv"><a class="btn p" href="https://klexer.dev" target="_blank" rel="noopener">Open Klexer Codev →</a></div>
+</div></section>
+
+<section class="close"><div class="wrap">
+  <h2 class="rv">Build on <span class="zw">ZYOT</span></h2>
+  <p class="rv">Partnerships, research collaborations or early API access — we'd like to hear what you're working on.</p>
+  <div class="cta rv"><a class="btn p" href="mailto:contactcodekinstech@gmail.com">Get in touch</a><a class="btn g" href="https://codekins.tech" target="_blank" rel="noopener">About Codekins</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fg">
+    <div><a class="brand" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#eef0f3" stroke-width="1.4" width="22" height="22"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2v20M3 7l9 5 9-5" opacity=".45"/></svg><span class="bw">ZYOT LAB</span></a><p>The model research group at Codekins Pvt Ltd, Ahmedabad, India.</p></div>
+    <div><h5 class="mono">Models</h5><a href="#models">ZyotHexa</a><a href="#models">ZyotTetra</a><a href="arbiter.html">Arbiter</a><a href="#models">Axton</a><a href="#models">Odelam TTS</a></div>
+    <div><h5 class="mono">Research</h5><a href="#evaluations">Evaluations</a><a href="#approach">Approach</a><a href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">Hugging Face</a><a href="https://github.com/CodekinsTech" target="_blank" rel="noopener">GitHub</a></div>
+    <div><h5 class="mono">Company</h5><a href="https://codekins.tech" target="_blank" rel="noopener">Codekins</a><a href="https://klexer.ai" target="_blank" rel="noopener">Klexer</a><a href="mailto:contactcodekinstech@gmail.com">Contact</a></div>
+  </div>
+  <div class="fb mono"><span>© 2026 Codekins Pvt Ltd · <a href="https://codekins.tech/credits.html" target="_blank" rel="noopener" style="color:inherit">Credits &amp; licenses</a></span><span>Trained on NVIDIA GPUs</span></div>
+</div></footer>
+
+<script>
+const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>20),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.t i').forEach(b=>b.style.width=b.dataset.w+'%');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4*70)+'ms';io.observe(el)});
+
+/* ---- wireframe solids ---- */
+(function(){
+  const phi=(1+Math.sqrt(5))/2;
+  const S={
+    cube:{v:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]},
+    tetra:{v:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]},
+    octa:{v:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]},
+    ico:{v:[[-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],[0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],[phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]]},
+    dodeca:{v:(()=>{const a=[],ip=1/phi;for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1])a.push([i,j,k]);for(const i of[-1,1])for(const j of[-1,1]){a.push([0,i*ip,j*phi]);a.push([i*ip,j*phi,0]);a.push([i*phi,0,j*ip])}return a})()},
+  };S.octa2=S.octa;
+  for(const k in S){const v=S[k].v;let m=1e9;for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const d=Math.hypot(v[i][0]-v[j][0],v[i][1]-v[j][1],v[i][2]-v[j][2]);if(d<m)m=d}
+    const e=[];for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const d=Math.hypot(v[i][0]-v[j][0],v[i][1]-v[j][1],v[i][2]-v[j][2]);if(Math.abs(d-m)<1e-3)e.push([i,j])}
+    const n=Math.max(...v.map(p=>Math.hypot(...p)));S[k].v=v.map(p=>p.map(q=>q/n));S[k].e=e}
+  const items=[...document.querySelectorAll('canvas[data-s]')].map((c,i)=>({c,x:c.getContext('2d'),s:c.dataset.s,col:c.dataset.c,o:i*.7}));
+  function draw(t){for(const it of items){const c=it.c,dpr=Math.min(devicePixelRatio,2),w=c.clientWidth;if(c.width!==w*dpr){c.width=c.height=w*dpr}
+    const x=it.x;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);
+    if(it.s==='sphere'){x.strokeStyle=it.col;x.globalAlpha=.85;x.lineWidth=1;const r=w*.36,a=t/1800+it.o;x.beginPath();x.arc(w/2,w/2,r,0,7);x.stroke();for(let k=0;k<3;k++){x.globalAlpha=.35;x.beginPath();x.ellipse(w/2,w/2,Math.abs(Math.cos(a+k*1.05))*r,r,0,0,7);x.stroke()}x.beginPath();x.ellipse(w/2,w/2,r,r*.3,0,0,7);x.stroke();x.globalAlpha=1;continue}
+    const sh=S[it.s],a=t/2200+it.o,b=t/3100+it.o,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),r=w*.38;
+    const p=sh.v.map(v=>{let X=v[0]*ca+v[2]*sa,Z=-v[0]*sa+v[2]*ca,Y=v[1]*cb-Z*sb;Z=v[1]*sb+Z*cb;return[w/2+X*r,w/2+Y*r,Z]});
+    x.lineWidth=1;x.strokeStyle=it.col;for(const[i,j]of sh.e){x.globalAlpha=.25+.6*((p[i][2]+p[j][2])/2+1)/2;x.beginPath();x.moveTo(p[i][0],p[i][1]);x.lineTo(p[j][0],p[j][1]);x.stroke()}
+    x.globalAlpha=1;x.fillStyle=it.col;for(const q of p){if(q[2]>0){x.beginPath();x.arc(q[0],q[1],1.4,0,7);x.fill()}}}
+    requestAnimationFrame(draw)}
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
