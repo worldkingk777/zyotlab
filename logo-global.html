@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zyot Lab — global symbol concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#eef0f4;font-family:Geist,"Segoe UI",sans-serif;color:#171a20;padding:32px 20px}
+h1{font-size:18px;text-align:center;color:#5c6675;font-weight:600;margin:0 0 6px}
+p.sub{text-align:center;color:#8f95a1;font-size:13px;margin:0 auto 26px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:20px;max-width:1240px;margin:0 auto}
+.opt{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(20,30,50,.07)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr}
+.hero .d{background:radial-gradient(80% 80% at 50% 40%,#101626,#05070c);height:300px;display:flex;align-items:center;justify-content:center}
+.hero .d svg{width:170px;height:170px;filter:drop-shadow(0 10px 40px rgba(80,120,255,.35))}
+.hero .l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.hero .l svg.m{width:96px;height:96px;color:#11151f}
+.sizes{display:flex;align-items:flex-end;gap:14px;color:#11151f}
+.sizes svg{display:block}
+.lock{display:flex;align-items:center;gap:14px;padding:22px;justify-content:center;border-top:1px solid #eceef2}
+.lock svg{width:44px;height:44px}
+.lock.dk{background:#07080a;color:#eef0f3}
+.lw{font-family:Orbitron,sans-serif;font-weight:900;font-size:19px;letter-spacing:.11em}
+.two{display:grid;grid-template-columns:1fr 1fr}
+.info{padding:14px 20px 18px;border-top:1px solid #eceef2}
+.info b{display:block;font-size:14.5px;margin-bottom:3px}.info span{font-size:13px;color:#5c6675}
+</style></head><body>
+<h1>Zyot Lab — global symbol concepts</h1>
+<p class="sub">Built the way global AI brands build theirs (Qwen, OpenAI, Gemini…): one strong geometric unit repeated with rotational symmetry, solid shapes that still read at 16px, a gradient hero version and a one-colour version.</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb3ff"/><stop offset=".5" stop-color="#5b8fff"/><stop offset="1" stop-color="#5a4bff"/></linearGradient>
+</defs></svg>
+<div class="grid" id="g"></div>
+<script>
+const R=(a)=>a*Math.PI/180, f=n=>+n.toFixed(2);
+// ---- A: hex triskelion — three hooked bars trace a hexagon and turn inward
+function A(fill){const V=k=>[50+42*Math.cos(R(-90+60*k)),50+42*Math.sin(R(-90+60*k))];
+ const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+ const p0=lerp(V(0),V(1),.30),p1=V(1),p2=V(2),p3=lerp(V(2),[50,50],.52);
+ const d=`M${p0.map(f)} L${p1.map(f)} L${p2.map(f)} L${p3.map(f)}`;
+ return [0,120,240].map(a=>`<path d="${d}" transform="rotate(${a} 50 50)" fill="none" stroke="${fill}" stroke-width="13" stroke-linejoin="miter" stroke-miterlimit="4"/>`).join('');}
+// ---- B: aperture — six blades, like a lens iris closing to a hexagon
+function B(fill){let o='';for(let k=0;k<6;k++){const a=R(-90+60*k),b=R(-90+60*(k+1));
+ const P=[50+44*Math.cos(a),50+44*Math.sin(a)],Q=[50+44*Math.cos(b),50+44*Math.sin(b)];
+ const I=[50+15*Math.cos(a+R(22)),50+15*Math.sin(a+R(22))],J=[50+15*Math.cos(b+R(22)),50+15*Math.sin(b+R(22))];
+ o+=`<path d="M${P.map(f)} L${Q.map(f)} L${J.map(f)} L${I.map(f)}Z" fill="${fill}" opacity="${k%2?.78:1}" stroke="${fill==='currentColor'?'#fff':'#05070c'}" stroke-width="2.2" stroke-linejoin="round"/>`;}return o;}
+// ---- C: tri-fold — three rhombi make a cube/hexagon; the gaps draw a Y (decide) and a hidden triangle
+function C(fill){const face=(a,op)=>`<path d="M50 50 L13.6 29 L50 8 L86.4 29Z" transform="rotate(${a} 50 50)" fill="${fill}" opacity="${op}"/>`;
+ const cut=fill==='currentColor'?'#fff':'#05070c';
+ return face(0,1)+face(120,.72)+face(240,.86)+`<path d="M50 50 L15.5 30.1 M50 50 L84.5 30.1 M50 50 V90" stroke="${cut}" stroke-width="5" stroke-linecap="butt"/>`;}
+// ---- D: nested orbits — three arcs, small inside large: "sized to fit"
+function D(fill){const arc=(r,a0,sw)=>{const a1=a0+250,P=[50+r*Math.cos(R(a0)),50+r*Math.sin(R(a0))],Q=[50+r*Math.cos(R(a1)),50+r*Math.sin(R(a1))];
+ return `<path d="M${P.map(f)} A${r} ${r} 0 1 1 ${Q.map(f)}" fill="none" stroke="${fill}" stroke-width="${sw}" stroke-linecap="round"/>`;};
+ return arc(42,-60,9)+arc(28,60,9)+arc(14,180,9)+`<circle cx="50" cy="50" r="4.5" fill="${fill}"/>`;}
+const S=(fn,fill,cls='',w)=>`<svg ${cls?`class="${cls}"`:''} viewBox="0 0 100 100" ${w?`width="${w}" height="${w}"`:''}>${fn(fill)}</svg>`;
+const L=[[A,"A · Hex triskelion","Three hooked bars trace a hexagon and each turns into the centre — a closed, self-supporting loop like Qwen's mark, but built from Zyot's hexagon (ZyotHexa). Reads as reasoning that comes back to one answer."],
+[B,"B · Aperture","Six blades close like a camera iris around a hexagonal core — focus, precision, “sized to fit”. Very strong as an app icon."],
+[C,"C · Tri-fold","Three faces make a cube / hexagon; the cuts between them draw a Y — one input, a decision. Solid and architectural, like an enterprise brand."],
+[D,"D · Nested orbits","Three open rings, each smaller inside the last: big model → compact model → on-device. Calm, scientific, works well animated (rings rotate)."]];
+const wm='<span class="lw">ZYOT LAB</span>';
+L.forEach(([fn,t,s])=>{document.getElementById('g').insertAdjacentHTML('beforeend',`<div class="opt">
+<div class="hero"><div class="d">${S(fn,'url(#gz)')}</div><div class="l">${S(fn,'currentColor','m')}<div class="sizes">${S(fn,'currentColor','',48)}${S(fn,'currentColor','',32)}${S(fn,'currentColor','',20)}${S(fn,'currentColor','',16)}</div></div></div>
+<div class="two"><div class="lock">${S(fn,'currentColor')}${wm}</div><div class="lock dk">${S(fn,'url(#gz)')}${wm}</div></div>
+<div class="info"><b>${t}</b><span>${s}</span></div></div>`)});
+</script>
+</body></html>

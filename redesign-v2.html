@@ -114,12 +114,13 @@ section.s{padding:140px 0}
 .close p{color:var(--mut);margin:24px auto 40px;max-width:520px;font-size:18px}
 .close .cta{justify-content:center}
 .close:before{content:"";position:absolute;left:50%;top:60%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(125,162,255,.14),transparent);pointer-events:none}
+.nvx{display:inline-flex;align-items:center;gap:18px}.nvx img{width:150px;height:auto;display:block}
 footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
 .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
 .fg h5{color:var(--dim);margin-bottom:16px;font-weight:400}
 .fg a{display:block;color:var(--mut);margin-bottom:10px}.fg a:hover{color:var(--ink)}
 .fg p{color:var(--mut);max-width:300px;margin-top:14px}
-.fb{display:flex;justify-content:space-between;color:var(--dim);margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+.fb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--dim);margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media(max-width:900px){
@@ -220,12 +221,14 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
       <div class="bar"><div class="r"><span>ZyotAct-Bench</span><b>100%</b></div><div class="t"><i data-w="100"></i></div></div>
       <div class="note">A call only counts when the tool and every argument match exactly. All runs are fully offline, on-device.</div>
     </div>
-    <div class="panel rv"><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · English word error rate · lower is better</div>
-      <div class="bar"><div class="r"><span>Odelam · 4 steps</span><b>3.3%</b></div><div class="t"><i data-w="33"></i></div></div>
-      <div class="bar"><div class="r"><span>Odelam · 2 steps</span><b>4.0%</b></div><div class="t"><i data-w="40"></i></div></div>
-      <div class="bar"><div class="r"><span>Base model · 32 steps</span><b>3.0%</b></div><div class="t"><i data-w="30"></i></div></div>
-      <div class="bar"><div class="r"><span>Base model at 2 steps</span><b>21.0%</b></div><div class="t"><i data-w="100"></i></div></div>
-      <div class="note">Measured with Whisper-small ASR on 40 English sentences (bars scaled to the worst result).</div>
+    <div class="panel rv"><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · word error rate at 4 steps · lower is better</div>
+      <div class="bar"><div class="r"><span>Japanese, Korean, Spanish</span><b>10.2%</b></div><div class="t"><i data-w="18"></i></div></div>
+      <div class="bar"><div class="r"><span>Ukrainian</span><b>16.3%</b></div><div class="t"><i data-w="29"></i></div></div>
+      <div class="bar"><div class="r"><span>German</span><b>19.6%</b></div><div class="t"><i data-w="35"></i></div></div>
+      <div class="bar"><div class="r"><span>Vietnamese</span><b>22.6%</b></div><div class="t"><i data-w="40"></i></div></div>
+      <div class="bar"><div class="r"><span>Slovenian</span><b>23.5%</b></div><div class="t"><i data-w="41"></i></div></div>
+      <div class="bar"><div class="r"><span>Latvian</span><b>52.4%</b></div><div class="t"><i data-w="92"></i></div></div>
+      <div class="note">Measured with Whisper-small ASR, 12 sentences per language. At 2 steps: ja+ko+es 13.5%, Ukrainian 14.5%, German 20.9%, Vietnamese 35.3%, Slovenian 32.3%, Latvian 56.8%. English not yet measured.</div>
     </div>
   </div>
   <div class="kpis">
@@ -292,7 +295,7 @@ print(reply.choices[0].message.content)</pre></div>
     <div><h5 class="mono">Research</h5><a href="#evaluations">Evaluations</a><a href="#approach">Approach</a><a href="https://huggingface.co/hiteshluke/arbiter-4b" target="_blank" rel="noopener">Hugging Face</a><a href="https://github.com/CodekinsTech" target="_blank" rel="noopener">GitHub</a></div>
     <div><h5 class="mono">Company</h5><a href="https://codekins.tech" target="_blank" rel="noopener">Codekins</a><a href="https://klexer.ai" target="_blank" rel="noopener">Klexer</a><a href="mailto:contactcodekinstech@gmail.com">Contact</a></div>
   </div>
-  <div class="fb mono"><span>© 2026 Codekins Pvt Ltd · <a href="https://codekins.tech/credits.html" target="_blank" rel="noopener" style="color:inherit">Credits &amp; licenses</a></span><span>Trained on NVIDIA GPUs</span></div>
+  <div class="fb mono"><span>© 2026 Codekins Pvt Ltd · <a href="https://codekins.tech/credits.html" target="_blank" rel="noopener" style="color:inherit">Credits &amp; licenses</a></span><span class="nvx">Trained on NVIDIA GPUs<img src="nvidia-inception-badge.svg" width="150" height="65" alt="NVIDIA Inception Program member"></span></div>
 </div></footer>
 
 <script>

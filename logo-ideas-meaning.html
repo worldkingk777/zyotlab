@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zyot Lab — logo ideas with a meaning</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f3f4f7;font-family:Geist,"Segoe UI",sans-serif;color:#171a20;padding:32px 20px}
+h1{font-size:18px;text-align:center;color:#5c6675;font-weight:600;margin:0 0 6px}
+p.sub{text-align:center;color:#8f95a1;font-size:13px;margin:0 auto 24px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;max-width:1200px;margin:0 auto}
+.opt{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(20,30,50,.06)}
+.row{display:grid;grid-template-columns:1fr 1fr}
+.cell{height:190px;display:flex;align-items:center;justify-content:center}
+.cell.dk{background:#07080a;color:#eef0f3}
+.lock{display:flex;align-items:center;gap:12px}
+.lock svg{width:42px;height:42px}
+.lw{font-family:Orbitron,sans-serif;font-weight:900;font-size:17px;letter-spacing:.11em}
+.big{height:210px;display:flex;align-items:center;justify-content:center;border-top:1px solid #eceef2}
+.big svg{width:124px;height:124px}
+.info{padding:14px 18px 18px;border-top:1px solid #eceef2}
+.info b{display:block;font-size:14px;margin-bottom:3px}.info span{font-size:13px;color:#5c6675}
+.ac{fill:#2f6bff}.acs{stroke:#2f6bff}
+</style></head><body>
+<h1>Zyot Lab — logo ideas, each from a meaning (not the Codekins shape)</h1>
+<p class="sub">Codekins' logo comes from an idea (power on + binary 0/1). These each start from an idea that belongs to Zyot instead: light, the lab, the model family, and judgment.</p>
+<div class="grid" id="g"></div>
+<template id="marks">
+<!-- 1 Jyot flame -->
+<svg data-k="1" viewBox="0 0 100 100"><path fill="currentColor" d="M50 6C58 22 76 34 76 58a26 26 0 0 1-52 0c0-13 7-21 13-30 1 9 5 15 11 17-2-14 0-26 2-39z"/><path class="ac" d="M50 46c5 6 10 10 10 17a10 10 0 0 1-20 0c0-7 5-11 10-17z"/><rect x="22" y="88" width="56" height="6" rx="3" fill="currentColor"/></svg>
+<!-- 2 Prism -->
+<svg data-k="2" viewBox="0 0 100 100"><path d="M50 16 84 78H16Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path d="M2 56 40 50" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path class="acs" d="M60 50 98 32M60 50 98 50M60 50 98 68" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+<!-- 3 Hexa / Tetra -->
+<svg data-k="3" viewBox="0 0 100 100"><path d="M50 6 88 28V72L50 94 12 72V28Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path class="ac" d="M50 22 74 64H26Z"/></svg>
+<!-- 4 Balance -->
+<svg data-k="4" viewBox="0 0 100 100"><path d="M50 22V84M32 86H68" stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"/><path class="acs" d="M14 40 86 26" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="50" cy="33" r="6" fill="currentColor"/><path d="M14 40 6 62H24Z M86 26 78 48H94Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M4 62a11 6 0 0 0 22 0Z M76 48a11 6 0 0 0 20 0Z" fill="currentColor"/></svg>
+</template>
+<script>
+const info={
+"1":["1 · Jyot — the flame","If “Zyot” comes from jyot (the lamp flame), this says it directly: light of intelligence, with a small blue inner flame. Warm, Indian roots, still minimal."],
+"2":["2 · Prism — light into answers","One ray goes in, clear answers come out. Ties together light, the lab, and what the models do (reason → decide)."],
+"3":["3 · Hexa ⊃ Tetra — the model family","Your models are ZyotHexa and ZyotTetra: a hexagon holding a tetra triangle. Also reads as “sized to fit” — a smaller model inside a bigger one."],
+"4":["4 · The balance — judgment","Arbiter and Decider weigh options and choose. A tilted scale shows a decision being made, with the beam in blue."]};
+const T=document.getElementById('marks').content,wm='<span class="lw">ZYOT LAB</span>';
+T.querySelectorAll('svg').forEach(sv=>{const k=sv.dataset.k,m=sv.outerHTML;
+ document.getElementById('g').insertAdjacentHTML('beforeend',`<div class="opt"><div class="row"><div class="cell"><div class="lock">${m}${wm}</div></div><div class="cell dk"><div class="lock">${m}${wm}</div></div></div><div class="big">${m}</div><div class="info"><b>${info[k][0]}</b><span>${info[k][1]}</span></div></div>`)});
+</script>
+</body></html>

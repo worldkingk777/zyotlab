@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zyot Lab — logo ideas (Codekins style)</title>
+<style>
+body{margin:0;background:#f3f4f7;font-family:Geist,"Segoe UI",sans-serif;color:#171a20;padding:32px 20px}
+h1{font-size:18px;text-align:center;color:#5c6675;font-weight:600;margin:0 0 6px}
+p.sub{text-align:center;color:#8f95a1;font-size:13px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;max-width:1200px;margin:0 auto}
+.opt{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(20,30,50,.06)}
+.row{display:grid;grid-template-columns:1fr 1fr}
+.cell{height:190px;display:flex;align-items:center;justify-content:center}
+.cell.dk{background:#07080a;color:#eef0f3}
+.lock{display:flex;align-items:center;gap:12px}
+.lock svg{width:40px;height:40px}
+.lw{font-family:Bahnschrift,"DIN Alternate",Geist,sans-serif;font-weight:600;font-size:22px;letter-spacing:.07em}
+.lw i{font-style:normal;color:#13307a}.dk .lw i{color:#4d84ff}
+.big{height:200px;display:flex;align-items:center;justify-content:center;border-top:1px solid #eceef2}
+.big svg{width:120px;height:120px}
+.info{padding:14px 18px 18px;border-top:1px solid #eceef2}
+.info b{display:block;font-size:14px;margin-bottom:3px}.info span{font-size:13px;color:#5c6675}
+.ac{stroke:#13307a}.dk .ac{stroke:#4d84ff}.acf{fill:#13307a}.dk .acf{fill:#4d84ff}
+</style></head><body>
+<h1>Zyot Lab — logo ideas in the Codekins style</h1>
+<p class="sub">Same build as the Codekins mark: one thick open ring + one accent stroke with a meaning, and a wordmark with a digit swapped in (C0DEK1NS → ZY0T).</p>
+<div class="grid" id="g"></div>
+<template id="marks">
+<!-- A: decision fork — ring open at top, a blue Y that splits (Arbiter / Decider make choices) -->
+<svg data-k="A" viewBox="0 0 100 100"><path d="M68.4 27.8 A32 32 0 1 1 31.6 27.8" fill="none" stroke="currentColor" stroke-width="11"/><path class="ac" d="M36 14 L50 34 L64 14 M50 34 L50 62" fill="none" stroke-width="11" stroke-linejoin="round"/></svg>
+<!-- B: Z in a ring — ring open top-right/bottom-left, the Z's diagonal in blue -->
+<svg data-k="B" viewBox="0 0 100 100"><path d="M80 34 A33 33 0 0 1 34 80 M20 66 A33 33 0 0 1 66 20" fill="none" stroke="currentColor" stroke-width="11"/><path d="M33 35 H65" fill="none" stroke="currentColor" stroke-width="11"/><path class="ac" d="M65 35 L35 65" fill="none" stroke-width="11"/><path d="M35 65 H67" fill="none" stroke="currentColor" stroke-width="11"/></svg>
+<!-- C: zero + one — the ring is the 0, a blue node on it is the "1" answer (yes/no) -->
+<svg data-k="C" viewBox="0 0 100 100"><path d="M72 22 A35 35 0 1 1 28 22" fill="none" stroke="currentColor" stroke-width="11"/><path class="ac" d="M50 6 L50 50" fill="none" stroke-width="11"/><circle class="acf" cx="50" cy="50" r="10"/></svg>
+<!-- D: decision tree — one root, two branches, three nodes inside an open ring -->
+<svg data-k="D" viewBox="0 0 100 100"><path d="M68.4 27.8 A32 32 0 1 1 31.6 27.8" fill="none" stroke="currentColor" stroke-width="11"/><path class="ac" d="M50 12 V40 M50 40 L36 60 M50 40 L64 60" fill="none" stroke-width="8" stroke-linecap="round"/><circle class="acf" cx="36" cy="62" r="7"/><circle class="acf" cx="64" cy="62" r="7"/><circle cx="50" cy="12" r="7" fill="currentColor"/></svg>
+</template>
+<script>
+const info={A:["A · Decision fork","Open ring like Codekins, with a blue Y that splits — the models make choices (Arbiter, Decider)."],
+B:["B · Z in a ring","Two half rings wrap a Z; its diagonal is the blue accent. Strongest letter link to the name."],
+C:["C · Zero and one","The ring is a 0, the blue stroke and node are a 1 — a yes/no answer. Closest cousin to the Codekins power mark."],
+D:["D · Decision tree","A root node branching into two answers inside the ring — reads as reasoning, not just a letter."]};
+const T=document.getElementById('marks').content;
+T.querySelectorAll('svg').forEach(sv=>{const k=sv.dataset.k,m=sv.outerHTML;
+ const wm='<span class="lw">ZY<i>0</i>T LAB</span>';
+ document.getElementById('g').insertAdjacentHTML('beforeend',`<div class="opt"><div class="row"><div class="cell"><div class="lock">${m}${wm}</div></div><div class="cell dk"><div class="lock">${m}${wm}</div></div></div><div class="big">${m}</div><div class="info"><b>${info[k][0]}</b><span>${info[k][1]}</span></div></div>`)});
+</script>
+</body></html>
