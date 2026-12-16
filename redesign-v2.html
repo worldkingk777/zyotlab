@@ -192,7 +192,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
   <div class="group rv"><div class="ghead mono"><span>On-device models</span><span>Private by design</span></div>
     <div class="model"><canvas data-s="ico" data-c="#f7924a"></canvas><div><h3>Zyot Flux</h3><div class="k mono">128K context · Local</div></div><p>Runs entirely on your own machine — no network round-trip, and nothing leaves the device.</p><div class="st mono"><i></i>Available</div></div>
     <div class="model"><canvas data-s="dodeca" data-c="#8fb0ff"></canvas><div><h3>Axton</h3><div class="k mono">21 phone tools · Offline</div></div><p>Turns plain requests into real actions on an Android phone — calls, messages, settings, apps — without any cloud.<br><a class="go" href="https://huggingface.co/hiteshluke/axton-v6-gguf" target="_blank" rel="noopener">Hugging Face →</a></p><div class="st mono"><i></i>Testing</div></div>
-    <div class="model"><canvas data-s="tetra" data-c="#5eead4"></canvas><div><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · 31 languages</div></div><p>Natural speech, fully offline. A distilled model that needs 2–4 denoising steps instead of 32.</p><div class="st mono"><i></i>Testing</div></div>
+    <div class="model"><canvas data-s="tetra" data-c="#5eead4"></canvas><div><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · 31 languages</div></div><p>Natural speech, fully offline. A distilled model that needs 2–4 denoising steps instead of 32. 19 voices: 9 new + 10 Supertonic.<br><a class="go" href="https://huggingface.co/hiteshluke/odelam-tts" target="_blank" rel="noopener">Hugging Face →</a> · <a class="go" href="https://github.com/CodekinsTech/odelam-tts" target="_blank" rel="noopener">GitHub →</a></p><div class="st mono"><i></i>Testing</div></div>
   </div>
 
   <div class="group rv"><div class="ghead mono"><span>Decision models</span><span>Open weights</span></div>
@@ -222,13 +222,14 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;font-size:14px}
       <div class="note">A call only counts when the tool and every argument match exactly. All runs are fully offline, on-device.</div>
     </div>
     <div class="panel rv"><h3>Odelam TTS</h3><div class="k mono">Text-to-speech · word error rate at 4 steps · lower is better</div>
+      <div class="bar"><div class="r"><span>English</span><b>0.9%</b></div><div class="t"><i data-w="2"></i></div></div>
       <div class="bar"><div class="r"><span>Japanese, Korean, Spanish</span><b>10.2%</b></div><div class="t"><i data-w="18"></i></div></div>
       <div class="bar"><div class="r"><span>Ukrainian</span><b>16.3%</b></div><div class="t"><i data-w="29"></i></div></div>
       <div class="bar"><div class="r"><span>German</span><b>19.6%</b></div><div class="t"><i data-w="35"></i></div></div>
       <div class="bar"><div class="r"><span>Vietnamese</span><b>22.6%</b></div><div class="t"><i data-w="40"></i></div></div>
       <div class="bar"><div class="r"><span>Slovenian</span><b>23.5%</b></div><div class="t"><i data-w="41"></i></div></div>
       <div class="bar"><div class="r"><span>Latvian</span><b>52.4%</b></div><div class="t"><i data-w="92"></i></div></div>
-      <div class="note">Measured with Whisper-small ASR, 12 sentences per language. At 2 steps: ja+ko+es 13.5%, Ukrainian 14.5%, German 20.9%, Vietnamese 35.3%, Slovenian 32.3%, Latvian 56.8%. English not yet measured.</div>
+      <div class="note">Measured with Whisper-small ASR: 40 sentences for English, 12 per other language. In our English test, Odelam at 2 steps (0.9%) was as accurate as the original at 4 to 32 steps; the original at 2 steps scored 10.9%. Other languages at 2 steps: ja+ko+es 13.5%, Ukrainian 14.5%, German 20.9%, Vietnamese 35.3%, Slovenian 32.3%, Latvian 56.8%.</div>
     </div>
   </div>
   <div class="kpis">
